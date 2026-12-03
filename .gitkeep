@@ -1,0 +1,7 @@
+type nul > src\api\.gitkeep
+type nul > src\mocks\.gitkeep
+type nul > src\hooks\.gitkeep
+type nul > src\store\.gitkeep
+type nul > src\utils\.gitkeep
+type nul > src\components\product\.gitkeep
+type nul > src\components\ui\.gitkeep

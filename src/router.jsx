@@ -6,6 +6,8 @@ import ProductPage from './pages/ProductPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AboutPage from './pages/AboutPage'
+import CartPage from './pages/CartPage'
 
 export const router = createBrowserRouter([
     {
@@ -16,8 +18,10 @@ export const router = createBrowserRouter([
             { path: 'catalog', element: <CatalogPage /> },
             { path: 'catalog/:categorySlug', element: <CatalogPage /> },
             { path: 'product/:id', element: <ProductPage /> },
+            { path: 'cart', element: <CartPage /> },
             { path: 'login', element: <LoginPage /> },
             { path: 'register', element: <RegisterPage /> },
+            { path: 'about', element: <AboutPage /> },
             { path: '*', element: <NotFoundPage /> },
         ],
     },

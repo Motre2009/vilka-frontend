@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import Logo from '../ui/Logo'
 import Button from '../ui/Button'
-import { CloseIcon, MenuIcon, SearchIcon } from '../ui/Icons'
+import { CloseIcon, MenuIcon, SearchIcon, CartIcon } from '../ui/Icons'
+import { useCart } from '../../hooks/useCart'
 
 const catalogLinkClass = ({ isActive }) =>
     `px-2 py-2 text-sm font-medium motion-safe:transition-colors ${
@@ -21,6 +22,7 @@ const mobileLinkClass = ({ isActive }) =>
 export default function Header() {
     const [isOpen, setIsOpen] = useState(false)
     const [query, setQuery] = useState('')
+    const { totalCount } = useCart()
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -71,7 +73,7 @@ export default function Header() {
     return (
         <>
             <div className="bg-ink px-4 py-2 text-center text-xs font-medium text-cream sm:px-6 lg:px-8">
-                Безкоштовна доставка від 2 000 ₴
+                Демо-магазин · навчальний проєкт
             </div>
 
             <header className="sticky top-0 z-40 border-b border-line bg-cream/85 backdrop-blur">
@@ -94,19 +96,35 @@ export default function Header() {
                         </Button>
                     </nav>
 
-                    <button
-                        type="button"
-                        onClick={() => setIsOpen((value) => !value)}
-                        aria-expanded={isOpen}
-                        aria-label={isOpen ? 'Закрити меню' : 'Відкрити меню'}
-                        className="ml-auto rounded-xl p-2 text-ink motion-safe:transition-colors hover:bg-sand md:hidden"
-                    >
-                        {isOpen ? (
-                            <CloseIcon className="h-6 w-6" />
-                        ) : (
-                            <MenuIcon className="h-6 w-6" />
-                        )}
-                    </button>
+                    <div className="ml-auto flex items-center gap-1">
+                        <Link
+                            to="/cart"
+                            aria-label={`Кошик, ${totalCount} товарів`}
+                            className="relative rounded-xl p-2 text-ink motion-safe:transition-colors hover:bg-sand"
+                        >
+                            <CartIcon className="h-6 w-6" />
+                            {totalCount > 0 && (
+                                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold text-ink">
+                                    {totalCount > 99 ? '99+' : totalCount}
+                                </span>
+                            )}
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen((value) => !value)}
+                            aria-expanded={isOpen}
+                            aria-label={
+                                isOpen ? 'Закрити меню' : 'Відкрити меню'
+                            }
+                            className="rounded-xl p-2 text-ink motion-safe:transition-colors hover:bg-sand md:hidden"
+                        >
+                            {isOpen ? (
+                                <CloseIcon className="h-6 w-6" />
+                            ) : (
+                                <MenuIcon className="h-6 w-6" />
+                            )}
+                        </button>
+                    </div>
                 </div>
 
                 {isOpen && (
@@ -119,6 +137,14 @@ export default function Header() {
                                 onClick={closeMenu}
                             >
                                 Каталог
+                            </NavLink>
+                            <NavLink
+                                to="/cart"
+                                className={mobileLinkClass}
+                                onClick={closeMenu}
+                            >
+                                Кошик
+                                {totalCount > 0 ? ` (${totalCount})` : ''}
                             </NavLink>
                             <Button
                                 to="/login"

@@ -1,34 +1,43 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ProductCard from '../components/product/ProductCard'
 import ProductGallery from '../components/product/ProductGallery'
 import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
 import {
+    CheckIcon,
     ChevronIcon,
     PlugIcon,
     RefreshIcon,
     ShieldIcon,
     StarIcon,
     TruckIcon,
+    WalletIcon,
 } from '../components/ui/Icons'
+import { useCart } from '../hooks/useCart'
 import { useProductDetails } from '../hooks/useProductDetails'
 import { formatPrice } from '../utils/formatPrice'
 
 const BENEFITS = [
     {
         Icon: TruckIcon,
-        title: 'Швидка доставка',
-        text: 'По всій Україні за 1–3 дні.',
+        title: 'Доставка',
+        text: 'По всій Україні',
     },
     {
         Icon: ShieldIcon,
-        title: 'Офіційна гарантія',
-        text: 'Від виробника на всю техніку.',
+        title: 'Гарантія',
+        text: 'На всю техніку',
     },
     {
         Icon: RefreshIcon,
-        title: 'Повернення 14 днів',
-        text: 'Обмін або повернення без зайвих питань.',
+        title: 'Повернення',
+        text: 'Без зайвих питань',
+    },
+    {
+        Icon: WalletIcon,
+        title: 'Оплата при отриманні',
+        text: 'Після перевірки',
     },
 ]
 
@@ -36,6 +45,11 @@ export default function ProductPage() {
     const { id } = useParams()
     const { product, categories, similar, loading, error } =
         useProductDetails(id)
+    const { addItem, getQuantity } = useCart()
+    const [added, setAdded] = useState(false)
+    const timerRef = useRef(null)
+
+    useEffect(() => () => clearTimeout(timerRef.current), [])
 
     if (loading) {
         return (
@@ -71,6 +85,14 @@ export default function ProductPage() {
         ? Math.round((1 - product.price / product.oldPrice) * 100)
         : 0
     const specs = Object.entries(product.specs ?? {})
+    const quantity = getQuantity(product.id)
+
+    function handleAdd() {
+        addItem(product)
+        setAdded(true)
+        clearTimeout(timerRef.current)
+        timerRef.current = setTimeout(() => setAdded(false), 1500)
+    }
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
@@ -178,10 +200,32 @@ export default function ProductPage() {
                         <Button
                             size="lg"
                             className="mt-6 w-full"
+                            onClick={handleAdd}
                             disabled={!product.inStock}
                         >
-                            Додати в кошик
+                            {added ? (
+                                <>
+                                    <CheckIcon className="h-5 w-5" />
+                                    Додано
+                                </>
+                            ) : (
+                                'Додати в кошик'
+                            )}
                         </Button>
+
+                        {quantity > 0 && (
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <span className="font-medium text-ink">
+                                    У кошику: {quantity} шт.
+                                </span>
+                                <Link
+                                    to="/cart"
+                                    className="font-medium text-ink underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:decoration-2"
+                                >
+                                    Перейти в кошик
+                                </Link>
+                            </div>
+                        )}
 
                         <ul className="mt-5 space-y-3 border-t border-line pt-5">
                             {BENEFITS.map(({ Icon, title, text }) => (

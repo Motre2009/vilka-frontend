@@ -3,7 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../api/auth'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import Logo from '../components/ui/Logo'
+import { CheckIcon } from '../components/ui/Icons'
 import { validateEmail, validatePassword } from '../utils/validators'
+
+const BENEFITS = [
+    'Історія замовлень в одному місці',
+    'Швидше оформлення покупок',
+    'Персональні пропозиції та знижки',
+]
 
 function validate(values) {
     return {
@@ -69,63 +77,101 @@ export default function LoginPage() {
     const showError = (field) => (touched[field] ? errors[field] : '')
 
     return (
-        <div className="mx-auto w-full max-w-md px-4 py-12 sm:px-6">
-            <div className="rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">
-                <h1 className="text-2xl font-semibold text-ink">Вхід</h1>
-                <p className="mt-2 text-sm text-muted">
-                    Увійдіть у свій акаунт Vilka.
-                </p>
-
-                {success ? (
-                    <div className="mt-6 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm text-ok">
-                        Вітаємо, {success.user.name}! Вхід виконано.
-                        Перенаправляємо на головну…
+        <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft lg:grid lg:grid-cols-2">
+                <aside className="hidden bg-ink p-8 text-cream lg:flex lg:flex-col lg:justify-between">
+                    <div>
+                        <Logo variant="light" />
+                        <h2 className="mt-10 font-display text-3xl font-semibold leading-tight text-cream">
+                            З поверненням до Vilka
+                        </h2>
+                        <p className="mt-3 text-sm text-cream/70">
+                            Увійдіть, щоб керувати замовленнями та зберігати
+                            обране.
+                        </p>
+                        <ul className="mt-8 space-y-4">
+                            {BENEFITS.map((text) => (
+                                <li
+                                    key={text}
+                                    className="flex items-start gap-3"
+                                >
+                                    <span className="mt-0.5 rounded-full bg-accent-soft p-1 text-ink">
+                                        <CheckIcon className="h-4 w-4" />
+                                    </span>
+                                    <span className="text-sm text-cream/80">
+                                        {text}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-                ) : (
-                    <form
-                        noValidate
-                        onSubmit={handleSubmit}
-                        className="mt-6 space-y-4"
-                    >
-                        {formError && (
-                            <p className="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
-                                {formError}
-                            </p>
-                        )}
+                    <p className="mt-10 text-xs text-cream/50">
+                        Безпечний вхід · Ваші дані захищені
+                    </p>
+                </aside>
 
-                        <Input
-                            label="Email"
-                            name="email"
-                            type="email"
-                            autoComplete="email"
-                            placeholder="you@example.com"
-                            value={values.email}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            error={showError('email')}
-                        />
+                <div className="p-6 sm:p-8 lg:p-10">
+                    <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
+                        Вхід
+                    </h1>
+                    <p className="mt-2 text-sm text-muted">
+                        Увійдіть у свій акаунт Vilka.
+                    </p>
 
-                        <Input
-                            label="Пароль"
-                            name="password"
-                            type="password"
-                            autoComplete="current-password"
-                            placeholder="Мінімум 8 символів"
-                            value={values.password}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            error={showError('password')}
-                        />
-
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={submitting}
+                    {success ? (
+                        <div className="mt-6 flex items-start gap-2 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm font-medium text-ok">
+                            <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                            <span>
+                                Вітаємо, {success.user.name}! Вхід виконано.
+                                Перенаправляємо на головну…
+                            </span>
+                        </div>
+                    ) : (
+                        <form
+                            noValidate
+                            onSubmit={handleSubmit}
+                            className="mt-6 space-y-4"
                         >
-                            {submitting ? 'Відправка...' : 'Увійти'}
-                        </Button>
-                    </form>
-                )}
+                            {formError && (
+                                <p className="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+                                    {formError}
+                                </p>
+                            )}
+
+                            <Input
+                                label="Email"
+                                name="email"
+                                type="email"
+                                autoComplete="email"
+                                placeholder="you@example.com"
+                                value={values.email}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                error={showError('email')}
+                            />
+
+                            <Input
+                                label="Пароль"
+                                name="password"
+                                type="password"
+                                autoComplete="current-password"
+                                placeholder="Мінімум 8 символів"
+                                value={values.password}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                                error={showError('password')}
+                            />
+
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={submitting}
+                            >
+                                {submitting ? 'Відправка...' : 'Увійти'}
+                            </Button>
+                        </form>
+                    )}
+                </div>
             </div>
 
             <p className="mt-6 text-center text-sm text-muted">

@@ -33,8 +33,8 @@ export default function Footer() {
                         <Logo variant="light" />
                     </Link>
                     <p className="mt-3 max-w-sm text-sm text-cream/70">
-                        Інтернет-магазин електроніки: смартфони, ноутбуки,
-                        навушники та телевізори з доставкою по Україні.
+                        Демо-магазин електроніки, створений у навчальних цілях.
+                        Дані й ціни вигадані.
                     </p>
                 </div>
 
@@ -71,13 +71,27 @@ export default function Footer() {
                                 Реєстрація
                             </Link>
                         </li>
+                        <li>
+                            <Link to="/about" className={footerLinkClass}>
+                                Про проєкт
+                            </Link>
+                        </li>
                     </ul>
                 </div>
             </div>
 
             <div className="border-t border-cream/10">
                 <div className="mx-auto max-w-7xl px-4 py-4 text-center text-sm text-cream/60 sm:px-6 lg:px-8">
-                    © {new Date().getFullYear()} Vilka · Навчальний проєкт
+                    © {new Date().getFullYear()} Vilka · Навчальний проєкт ·
+                    Фронтенд: Motre2009{' · '}
+                    <a
+                        href="https://github.com/Motre2009/vilka-frontend"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-cream/70 underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:text-cream"
+                    >
+                        GitHub
+                    </a>
                 </div>
             </div>
         </footer>

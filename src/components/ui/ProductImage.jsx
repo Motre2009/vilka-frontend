@@ -27,7 +27,7 @@ export default function ProductImage({
                     alt={alt}
                     loading="lazy"
                     onError={() => setFailedSrc(src)}
-                    className={`h-full w-full object-contain ${imgClassName}`}
+                    className={`h-full w-full object-contain mix-blend-multiply ${imgClassName}`}
                 />
             )}
         </div>

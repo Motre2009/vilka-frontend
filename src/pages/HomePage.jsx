@@ -18,23 +18,23 @@ import { formatPrice } from '../utils/formatPrice'
 const ADVANTAGES = [
     {
         Icon: TruckIcon,
-        title: 'Швидка доставка',
-        text: 'Доставляємо по всій Україні за 1–3 дні.',
+        title: 'Доставка',
+        text: 'По всій Україні',
     },
     {
         Icon: ShieldIcon,
         title: 'Гарантія',
-        text: 'Офіційна гарантія на всю техніку.',
+        text: 'На всю техніку',
     },
     {
         Icon: RefreshIcon,
-        title: 'Повернення 14 днів',
-        text: 'Обміняйте або поверніть без зайвих питань.',
+        title: 'Повернення',
+        text: 'Без зайвих питань',
     },
     {
         Icon: WalletIcon,
         title: 'Оплата при отриманні',
-        text: 'Платите після перевірки замовлення.',
+        text: 'Після перевірки',
     },
 ]
 
@@ -137,7 +137,7 @@ export default function HomePage() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                         Інтернет-магазин електроніки
                     </p>
-                    <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+                    <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl">
                         Підключайся до кращої техніки
                     </h1>
                     <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
@@ -194,26 +194,22 @@ export default function HomePage() {
                     </div>
                 </div>
 
-                <div className="relative min-h-[360px] overflow-hidden rounded-3xl bg-sand p-6 sm:min-h-[440px]">
+                <div className="relative flex min-h-[360px] flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl bg-sand p-6 sm:min-h-[440px]">
                     <span
                         aria-hidden="true"
-                        className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-accent"
-                    />
-                    <span
-                        aria-hidden="true"
-                        className="absolute -left-8 bottom-16 h-28 w-28 rounded-3xl bg-sun"
+                        className="absolute left-1/2 top-1/2 aspect-square w-[78%] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-soft"
                     />
 
                     {loading ? (
-                        <div className="absolute inset-6 rounded-2xl bg-white p-6">
-                            <Skeleton className="h-full w-full rounded-xl" />
+                        <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6">
+                            <Skeleton className="aspect-square w-full rounded-xl" />
                         </div>
                     ) : featured ? (
                         <>
                             <Link
                                 to={`/product/${featured.id}`}
                                 aria-label={featured.name}
-                                className="relative z-10 mx-auto block w-[80%] max-w-sm"
+                                className="relative z-10 block w-[70%] max-w-[280px]"
                             >
                                 <ProductImage
                                     src={featured.images?.[0]}
@@ -222,9 +218,9 @@ export default function HomePage() {
                                     imgClassName="p-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.03]"
                                 />
                             </Link>
-                            <div className="absolute bottom-4 left-4 z-10 max-w-[75%] rounded-2xl bg-white p-4 shadow-soft">
+                            <div className="relative z-10 max-w-xs text-center">
                                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                                    Хіт продажів
+                                    {featured.brand}
                                 </p>
                                 <p className="mt-1 font-display text-base font-semibold text-ink">
                                     {featured.name}

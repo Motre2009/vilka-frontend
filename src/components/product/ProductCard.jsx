@@ -1,11 +1,25 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatPrice } from '../../utils/formatPrice'
-import { StarIcon } from '../ui/Icons'
+import { useCart } from '../../hooks/useCart'
+import { CartIcon, CheckIcon, StarIcon } from '../ui/Icons'
 import ProductImage from '../ui/ProductImage'
 
 export default function ProductCard({ product }) {
     const { id, name, brand, price, oldPrice, rating, images, inStock, specs } =
         product
+    const { addItem } = useCart()
+    const [added, setAdded] = useState(false)
+    const timerRef = useRef(null)
+
+    useEffect(() => () => clearTimeout(timerRef.current), [])
+
+    function handleAdd() {
+        addItem(product)
+        setAdded(true)
+        clearTimeout(timerRef.current)
+        timerRef.current = setTimeout(() => setAdded(false), 1500)
+    }
 
     const discount =
         oldPrice && oldPrice > price
@@ -14,10 +28,7 @@ export default function ProductCard({ product }) {
     const keySpecs = specs ? Object.values(specs).slice(0, 2) : []
 
     return (
-        <Link
-            to={`/product/${id}`}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft motion-safe:transition-all motion-safe:duration-200 hover:-translate-y-1 hover:shadow-soft-hover"
-        >
+        <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft motion-safe:transition-all motion-safe:duration-200 hover:-translate-y-1 hover:shadow-soft-hover">
             <div className="relative aspect-square">
                 <ProductImage
                     src={images?.[0]}
@@ -35,6 +46,21 @@ export default function ProductCard({ product }) {
                         Немає в наявності
                     </span>
                 )}
+                <button
+                    type="button"
+                    onClick={handleAdd}
+                    disabled={!inStock}
+                    aria-label={
+                        added ? 'Додано в кошик' : `Додати ${name} в кошик`
+                    }
+                    className="absolute bottom-3 right-3 z-10 rounded-full border border-line bg-white p-2.5 text-ink shadow-soft motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {added ? (
+                        <CheckIcon className="h-5 w-5 text-ok" />
+                    ) : (
+                        <CartIcon className="h-5 w-5" />
+                    )}
+                </button>
             </div>
 
             <div className="flex flex-1 flex-col gap-1 p-4">
@@ -42,7 +68,12 @@ export default function ProductCard({ product }) {
                     {brand}
                 </span>
                 <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-ink">
-                    {name}
+                    <Link
+                        to={`/product/${id}`}
+                        className="after:absolute after:inset-0 after:content-['']"
+                    >
+                        {name}
+                    </Link>
                 </h3>
                 {keySpecs.length > 0 && (
                     <p className="line-clamp-1 text-xs text-muted">
@@ -73,6 +104,6 @@ export default function ProductCard({ product }) {
                     {inStock ? 'Є в наявності' : 'Немає в наявності'}
                 </p>
             </div>
-        </Link>
+        </div>
     )
 }

@@ -6,7 +6,7 @@ import ProductFilters from '../components/product/ProductFilters'
 import Button from '../components/ui/Button'
 import Pagination from '../components/ui/Pagination'
 import Spinner from '../components/ui/Spinner'
-import { useProducts } from '../hooks/useProducts'
+import { useCatalog } from '../hooks/useCatalog'
 
 const SORT_OPTIONS = [
     { value: 'default', label: 'За замовчуванням' },
@@ -43,7 +43,7 @@ export default function CatalogPage() {
     const [isFiltersOpen, setIsFiltersOpen] = useState(false)
     const [resetVersion, setResetVersion] = useState(0)
 
-    const { items, total, totalPages, loading, error } = useProducts({
+    const { items, total, totalPages, loading, error } = useCatalog({
         category: categorySlug,
         brand: brandParam,
         minPrice,

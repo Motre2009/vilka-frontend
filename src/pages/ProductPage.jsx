@@ -2,12 +2,12 @@ import { Link, useParams } from 'react-router-dom'
 import ProductGallery from '../components/product/ProductGallery'
 import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
-import { useProduct } from '../hooks/useProduct'
+import { useProductDetails } from '../hooks/useProductDetails'
 import { formatPrice } from '../utils/formatPrice'
 
 export default function ProductPage() {
     const { id } = useParams()
-    const { product, categories, loading, error } = useProduct(id)
+    const { product, categories, loading, error } = useProductDetails(id)
 
     if (loading) {
         return (
@@ -20,12 +20,8 @@ export default function ProductPage() {
     if (error || !product) {
         return (
             <div className="mx-auto max-w-7xl px-4 py-20 text-center">
-                <h1 className="text-2xl font-bold text-neutral-900">
-                    Товар не знайдено
-                </h1>
-                <p className="mt-2 text-sm text-neutral-500">
-                    Можливо, товар видалено або посилання недійсне.
-                </p>
+                <h1 className="text-2xl font-bold text-neutral-900">Товар не знайдено</h1>
+                <p className="mt-2 text-sm text-neutral-500">Можливо, товар видалено або посилання недійсне.</p>
                 <Button to="/catalog" className="mt-6">
                     До каталогу
                 </Button>
@@ -33,71 +29,46 @@ export default function ProductPage() {
         )
     }
 
-    const category = categories.find(
-        (item) => item.id === product.categoryId
-    )
-    const discount = product.oldPrice
-        ? Math.round((1 - product.price / product.oldPrice) * 100)
-        : 0
+    const category = categories.find((item) => item.id === product.categoryId)
+    const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0
     const specs = Object.entries(product.specs ?? {})
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
-            <nav
-                aria-label="Хлібні крихти"
-                className="text-sm text-neutral-500"
-            >
+            <nav aria-label="Хлібні крихти" className="text-sm text-neutral-500">
                 <ol className="flex flex-wrap items-center gap-2">
                     <li>
-                        <Link
-                            to="/"
-                            className="transition-colors hover:text-orange-600"
-                        >
+                        <Link to="/" className="transition-colors hover:text-orange-600">
                             Головна
                         </Link>
                     </li>
                     <li aria-hidden="true">›</li>
                     <li>
                         {category ? (
-                            <Link
-                                to={`/catalog/${category.slug}`}
-                                className="transition-colors hover:text-orange-600"
-                            >
+                            <Link to={`/catalog/${category.slug}`} className="transition-colors hover:text-orange-600">
                                 {category.name}
                             </Link>
                         ) : (
-                            <Link
-                                to="/catalog"
-                                className="transition-colors hover:text-orange-600"
-                            >
+                            <Link to="/catalog" className="transition-colors hover:text-orange-600">
                                 Каталог
                             </Link>
                         )}
                     </li>
                     <li aria-hidden="true">›</li>
-                    <li
-                        aria-current="page"
-                        className="max-w-[60vw] truncate text-neutral-700 sm:max-w-xs"
-                    >
+                    <li aria-current="page" className="max-w-[60vw] truncate text-neutral-700 sm:max-w-xs">
                         {product.name}
                     </li>
                 </ol>
             </nav>
 
             <div className="mt-6 grid gap-8 lg:grid-cols-2">
-                <ProductGallery
-                    key={product.id}
-                    images={product.images}
-                    name={product.name}
-                />
+                <ProductGallery key={product.id} images={product.images} name={product.name} />
 
                 <div>
                     <span className="text-sm font-medium uppercase tracking-wide text-neutral-500">
                         {product.brand}
                     </span>
-                    <h1 className="mt-2 text-2xl font-bold text-neutral-900 sm:text-3xl">
-                        {product.name}
-                    </h1>
+                    <h1 className="mt-2 text-2xl font-bold text-neutral-900 sm:text-3xl">{product.name}</h1>
 
                     <div className="mt-3 flex items-center gap-2 text-sm text-neutral-600">
                         <svg
@@ -112,9 +83,7 @@ export default function ProductPage() {
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-baseline gap-3">
-                        <span className="text-3xl font-bold text-neutral-900">
-                            {formatPrice(product.price)}
-                        </span>
+                        <span className="text-3xl font-bold text-neutral-900">{formatPrice(product.price)}</span>
                         {product.oldPrice && (
                             <>
                                 <span className="text-lg text-neutral-400 line-through">
@@ -129,22 +98,11 @@ export default function ProductPage() {
                         )}
                     </div>
 
-                    <p
-                        className={`mt-4 text-sm font-medium ${
-                            product.inStock
-                                ? 'text-emerald-600'
-                                : 'text-red-600'
-                        }`}
-                    >
-                        {product.inStock
-                            ? 'Є в наявності'
-                            : 'Немає в наявності'}
+                    <p className={`mt-4 text-sm font-medium ${product.inStock ? 'text-emerald-600' : 'text-red-600'}`}>
+                        {product.inStock ? 'Є в наявності' : 'Немає в наявності'}
                     </p>
 
-                    <Button
-                        className="mt-6 w-full sm:w-auto"
-                        disabled={!product.inStock}
-                    >
+                    <Button className="mt-6 w-full sm:w-auto" disabled={!product.inStock}>
                         Додати в кошик
                     </Button>
                 </div>
@@ -152,30 +110,19 @@ export default function ProductPage() {
 
             {specs.length > 0 && (
                 <section className="mt-12">
-                    <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl">
-                        Характеристики
-                    </h2>
+                    <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl">Характеристики</h2>
                     <div className="mt-4 overflow-hidden rounded-xl border border-neutral-200">
                         <table className="w-full text-sm">
                             <tbody>
                                 {specs.map(([key, value], index) => (
-                                    <tr
-                                        key={key}
-                                        className={
-                                            index % 2 === 1
-                                                ? 'bg-neutral-50'
-                                                : 'bg-white'
-                                        }
-                                    >
+                                    <tr key={key} className={index % 2 === 1 ? 'bg-neutral-50' : 'bg-white'}>
                                         <th
                                             scope="row"
                                             className="w-1/2 px-4 py-3 text-left font-medium text-neutral-500"
                                         >
                                             {key}
                                         </th>
-                                        <td className="px-4 py-3 text-neutral-900">
-                                            {value}
-                                        </td>
+                                        <td className="px-4 py-3 text-neutral-900">{value}</td>
                                     </tr>
                                 ))}
                             </tbody>

@@ -14,7 +14,7 @@ function buildKey(values) {
     ].join('|')
 }
 
-export function useProducts({
+export function useCatalog({
     category,
     brand,
     minPrice,

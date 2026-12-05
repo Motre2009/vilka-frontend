@@ -1,23 +1,19 @@
 const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function createToken(prefix) {
-    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+function createToken() {
+    return `mock-token-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export async function login(email, password) {
     await delay()
-
+    if (!password) throw new Error('Введіть пароль')
     return {
-        user: { name: email.split('@')[0], email },
-        token: createToken(`login-${password.length}`),
+        user: { id: 1, name: email.split('@')[0], email },
+        token: createToken(),
     }
 }
 
-export async function register({ name, email, password }) {
+export async function register({ name, email }) {
     await delay()
-
-    return {
-        user: { id: Date.now(), name, email },
-        token: createToken(`register-${password.length}`),
-    }
+    return { user: { id: Date.now(), name, email }, token: createToken() }
 }

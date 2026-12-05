@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCategories, getProductById } from '../api/products'
 
-export function useProduct(id) {
+export function useProductDetails(id) {
     const [state, setState] = useState({
         product: null,
         categories: [],

@@ -1,88 +1,73 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getCategories } from '../../api/products'
+import Logo from '../ui/Logo'
+
+const footerLinkClass =
+    'text-cream/70 motion-safe:transition-colors hover:text-cream'
 
 export default function Footer() {
+    const [categories, setCategories] = useState([])
+
+    useEffect(() => {
+        let active = true
+
+        getCategories()
+            .then((list) => {
+                if (active) setCategories(list)
+            })
+            .catch(() => {
+                if (active) setCategories([])
+            })
+
+        return () => {
+            active = false
+        }
+    }, [])
+
     return (
-        <footer className="mt-16 border-t border-neutral-200 bg-neutral-50">
-            <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+        <footer className="mt-16 border-t border-line bg-ink text-cream">
+            <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
                 <div className="lg:col-span-2">
-                    <Link
-                        to="/"
-                        className="text-xl font-bold tracking-tight text-orange-500"
-                    >
-                        Vilka
+                    <Link to="/" className="inline-flex">
+                        <Logo variant="light" />
                     </Link>
-                    <p className="mt-3 max-w-sm text-sm text-neutral-600">
+                    <p className="mt-3 max-w-sm text-sm text-cream/70">
                         Інтернет-магазин електроніки: смартфони, ноутбуки,
                         навушники та телевізори з доставкою по Україні.
                     </p>
                 </div>
 
                 <div>
-                    <h2 className="text-sm font-semibold text-neutral-900">
+                    <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-cream/60">
                         Каталог
                     </h2>
-                    <ul className="mt-3 space-y-2 text-sm text-neutral-600">
-                        <li>
-                            <Link
-                                to="/catalog"
-                                className="transition-colors hover:text-orange-600"
-                            >
-                                Усі товари
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/catalog/smartphones"
-                                className="transition-colors hover:text-orange-600"
-                            >
-                                Смартфони
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/catalog/laptops"
-                                className="transition-colors hover:text-orange-600"
-                            >
-                                Ноутбуки
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/catalog/headphones"
-                                className="transition-colors hover:text-orange-600"
-                            >
-                                Навушники
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/catalog/tvs"
-                                className="transition-colors hover:text-orange-600"
-                            >
-                                Телевізори
-                            </Link>
-                        </li>
+                    <ul className="mt-3 space-y-2 text-sm">
+                        {categories.map((category) => (
+                            <li key={category.id}>
+                                <Link
+                                    to={`/catalog/${category.slug}`}
+                                    className={footerLinkClass}
+                                >
+                                    {category.name}
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 </div>
 
                 <div>
-                    <h2 className="text-sm font-semibold text-neutral-900">
+                    <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-cream/60">
                         Акаунт
                     </h2>
-                    <ul className="mt-3 space-y-2 text-sm text-neutral-600">
+                    <ul className="mt-3 space-y-2 text-sm">
                         <li>
-                            <Link
-                                to="/login"
-                                className="transition-colors hover:text-orange-600"
-                            >
+                            <Link to="/login" className={footerLinkClass}>
                                 Вхід
                             </Link>
                         </li>
                         <li>
-                            <Link
-                                to="/register"
-                                className="transition-colors hover:text-orange-600"
-                            >
+                            <Link to="/register" className={footerLinkClass}>
                                 Реєстрація
                             </Link>
                         </li>
@@ -90,9 +75,9 @@ export default function Footer() {
                 </div>
             </div>
 
-            <div className="border-t border-neutral-200">
-                <div className="mx-auto max-w-7xl px-4 py-4 text-center text-sm text-neutral-500">
-                    © {new Date().getFullYear()} Vilka. Усі права захищено.
+            <div className="border-t border-cream/10">
+                <div className="mx-auto max-w-7xl px-4 py-4 text-center text-sm text-cream/60 sm:px-6 lg:px-8">
+                    © {new Date().getFullYear()} Vilka · Навчальний проєкт
                 </div>
             </div>
         </footer>

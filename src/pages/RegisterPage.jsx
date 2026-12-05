@@ -103,17 +103,15 @@ export default function RegisterPage() {
     const showError = (field) => (touched[field] ? errors[field] : '')
 
     return (
-        <div className="mx-auto w-full max-w-md px-4 py-12">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
-                <h1 className="text-2xl font-bold text-neutral-900">
-                    Реєстрація
-                </h1>
-                <p className="mt-2 text-sm text-neutral-500">
+        <div className="mx-auto w-full max-w-md px-4 py-12 sm:px-6">
+            <div className="rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">
+                <h1 className="text-2xl font-semibold text-ink">Реєстрація</h1>
+                <p className="mt-2 text-sm text-muted">
                     Створіть акаунт Vilka, щоб зберігати замовлення.
                 </p>
 
                 {success ? (
-                    <div className="mt-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <div className="mt-6 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm text-ok">
                         Вітаємо, {success.user.name}! Реєстрація успішна.
                         Перенаправляємо на головну…
                     </div>
@@ -124,7 +122,7 @@ export default function RegisterPage() {
                         className="mt-6 space-y-4"
                     >
                         {formError && (
-                            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                            <p className="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
                                 {formError}
                             </p>
                         )}
@@ -187,11 +185,11 @@ export default function RegisterPage() {
                 )}
             </div>
 
-            <p className="mt-6 text-center text-sm text-neutral-600">
+            <p className="mt-6 text-center text-sm text-muted">
                 Вже є акаунт?{' '}
                 <Link
                     to="/login"
-                    className="font-medium text-orange-600 hover:text-orange-700"
+                    className="font-semibold text-ink underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:decoration-2"
                 >
                     Вхід
                 </Link>

@@ -1,4 +1,5 @@
 import Button from './Button'
+import { ChevronIcon } from './Icons'
 
 function getPageItems(page, totalPages) {
     if (totalPages <= 7) {
@@ -33,20 +34,21 @@ export default function Pagination({ page, totalPages, onPageChange }) {
             className="mt-8 flex flex-wrap items-center justify-center gap-2"
         >
             <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={() => onPageChange(page - 1)}
                 disabled={page <= 1}
                 aria-label="Попередня сторінка"
+                className="px-2"
             >
-                ←
+                <ChevronIcon className="h-4 w-4 rotate-180" />
             </Button>
 
             {items.map((item) =>
                 typeof item === 'number' ? (
                     <Button
                         key={item}
-                        variant={item === page ? 'primary' : 'ghost'}
+                        variant={item === page ? 'secondary' : 'outline'}
                         size="sm"
                         onClick={() => onPageChange(item)}
                         aria-current={item === page ? 'page' : undefined}
@@ -54,20 +56,21 @@ export default function Pagination({ page, totalPages, onPageChange }) {
                         {item}
                     </Button>
                 ) : (
-                    <span key={item} className="px-2 text-neutral-400">
+                    <span key={item} className="px-2 text-muted">
                         …
                     </span>
                 )
             )}
 
             <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={() => onPageChange(page + 1)}
                 disabled={page >= totalPages}
                 aria-label="Наступна сторінка"
+                className="px-2"
             >
-                →
+                <ChevronIcon className="h-4 w-4" />
             </Button>
         </nav>
     )

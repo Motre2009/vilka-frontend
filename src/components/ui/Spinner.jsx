@@ -8,7 +8,7 @@ export default function Spinner({ size = 'md', className = '' }) {
     return (
         <span role="status" aria-label="Завантаження">
             <span
-                className={`inline-block animate-spin rounded-full border-orange-200 border-t-orange-500 ${sizes[size]} ${className}`}
+                className={`inline-block rounded-full border-line border-t-accent motion-safe:animate-spin ${sizes[size]} ${className}`}
             />
         </span>
     )

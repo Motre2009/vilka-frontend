@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '../ui/Button'
+import { CheckIcon } from '../ui/Icons'
 
 export default function ProductFilters({
     brands,
@@ -33,39 +34,46 @@ export default function ProductFilters({
     }
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 rounded-2xl border border-line bg-white p-5 shadow-soft">
             <fieldset>
-                <legend className="text-sm font-semibold text-neutral-900">
+                <legend className="text-sm font-semibold text-ink">
                     Бренд
                 </legend>
                 <div className="mt-3 max-h-56 space-y-2 overflow-y-auto pr-1">
                     {brands.length === 0 ? (
-                        <p className="text-sm text-neutral-500">
+                        <p className="text-sm text-muted">
                             Немає доступних брендів
                         </p>
                     ) : (
-                        brands.map((brand) => (
-                            <label
-                                key={brand}
-                                className="flex cursor-pointer items-center gap-2 text-sm text-neutral-700"
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={selectedBrands.includes(brand)}
-                                    onChange={() => onToggleBrand(brand)}
-                                    className="h-4 w-4 rounded border-neutral-300 text-orange-500 focus:ring-orange-400"
-                                />
-                                <span>{brand}</span>
-                            </label>
-                        ))
+                        brands.map((brand) => {
+                            const checked = selectedBrands.includes(brand)
+
+                            return (
+                                <label
+                                    key={brand}
+                                    className="flex cursor-pointer items-center gap-2.5 text-sm text-muted"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={() => onToggleBrand(brand)}
+                                        className="peer sr-only"
+                                    />
+                                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md border border-line bg-white text-cream motion-safe:transition-colors peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                                        {checked && (
+                                            <CheckIcon className="h-3 w-3" />
+                                        )}
+                                    </span>
+                                    <span>{brand}</span>
+                                </label>
+                            )
+                        })
                     )}
                 </div>
             </fieldset>
 
             <form onSubmit={handleSubmit}>
-                <h3 className="text-sm font-semibold text-neutral-900">
-                    Ціна, ₴
-                </h3>
+                <h3 className="text-sm font-semibold text-ink">Ціна, ₴</h3>
                 <div className="mt-3 flex items-center gap-2">
                     <input
                         type="number"
@@ -76,9 +84,9 @@ export default function ProductFilters({
                         onBlur={commitPrice}
                         placeholder="від"
                         aria-label="Ціна від"
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent-soft"
                     />
-                    <span className="text-neutral-400">—</span>
+                    <span className="text-muted">—</span>
                     <input
                         type="number"
                         min="0"
@@ -88,13 +96,13 @@ export default function ProductFilters({
                         onBlur={commitPrice}
                         placeholder="до"
                         aria-label="Ціна до"
-                        className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-accent-soft"
                     />
                 </div>
             </form>
 
             <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={onReset}
                 className="w-full"

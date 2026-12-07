@@ -1,17 +1,85 @@
-import { products } from '../mocks/products'
-import { categories } from '../mocks/categories'
+import { apiGet } from './client'
 
-const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
+const CATEGORIES = [
+    { id: 2, slug: 'smartphones', name: 'Смартфони' },
+    { id: 4, slug: 'laptops', name: 'Ноутбуки' },
+    { id: 5, slug: 'headphones', name: 'Навушники' },
+    { id: 6, slug: 'tvs', name: 'Телевізори' },
+]
+
+function mapProduct(raw) {
+    const price = Number(raw.price)
+    const oldPrice = Number(raw.oldPrice)
+
+    return {
+        id: raw.id,
+        slug: raw.slug,
+        name: raw.name,
+        description: raw.description ?? '',
+        brand: raw.brand,
+        price,
+        oldPrice: oldPrice > price ? oldPrice : undefined,
+        inStock: Boolean(raw.inStock),
+        rating: Number(raw.rating),
+        images: raw.images ?? [],
+        categoryId: raw.categoryId,
+        specs: raw.specs ?? {},
+    }
+}
+
+let allProductsPromise = null
+
+async function loadAllProducts() {
+    const pageSize = 50
+    const seen = new Set()
+    const result = []
+
+    for (let page = 1; page <= 20; page++) {
+        const data = await apiGet(`/api/products?limit=${pageSize}&page=${page}`)
+        const list = Array.isArray(data) ? data : (data.items ?? [])
+        let added = 0
+
+        for (const raw of list) {
+            if (!seen.has(raw.id)) {
+                seen.add(raw.id)
+                result.push(mapProduct(raw))
+                added++
+            }
+        }
+
+        if (list.length < pageSize || added === 0) break
+    }
+
+    return result.sort((a, b) => a.id - b.id)
+}
+
+function getAllProducts() {
+    if (!allProductsPromise) {
+        allProductsPromise = loadAllProducts().catch((error) => {
+            allProductsPromise = null
+            throw error
+        })
+    }
+    return allProductsPromise
+}
 
 export async function getCategories() {
-    await delay()
-    return categories
+    const products = await getAllProducts()
+    const ids = new Set(products.map((p) => p.categoryId))
+
+    const known = CATEGORIES.filter((c) => ids.has(c.id))
+    const unknown = [...ids]
+        .filter((id) => !CATEGORIES.some((c) => c.id === id))
+        .map((id) => ({ id, slug: `category-${id}`, name: `Категорія ${id}` }))
+
+    return [...known, ...unknown]
 }
 
 export async function getBrands(categorySlug) {
-    await delay()
-    const category = categories.find((c) => c.slug === categorySlug)
+    const products = await getAllProducts()
+    const category = CATEGORIES.find((c) => c.slug === categorySlug)
     const list = category ? products.filter((p) => p.categoryId === category.id) : products
+
     return [...new Set(list.map((p) => p.brand))].sort()
 }
 
@@ -25,23 +93,21 @@ export async function getProducts({
     page = 1,
     limit = 6,
 } = {}) {
-    await delay()
-
-    let result = [...products]
+    let result = [...(await getAllProducts())]
 
     if (category) {
-        const c = categories.find((item) => item.slug === category)
+        const c = CATEGORIES.find((item) => item.slug === category)
         result = c ? result.filter((p) => p.categoryId === c.id) : []
     }
     if (brand) {
-        const brands = Array.isArray(brand) ? brand : brand.split(',')
-        result = result.filter((p) => brands.includes(p.brand))
+        const brands = (Array.isArray(brand) ? brand : brand.split(',')).map((b) => b.toLowerCase())
+        result = result.filter((p) => brands.includes(p.brand.toLowerCase()))
     }
     if (minPrice) result = result.filter((p) => p.price >= Number(minPrice))
     if (maxPrice) result = result.filter((p) => p.price <= Number(maxPrice))
     if (search) {
         const q = search.toLowerCase()
-        result = result.filter((p) => p.name.toLowerCase().includes(q))
+        result = result.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
     }
 
     if (sort === 'price_asc') result.sort((a, b) => a.price - b.price)
@@ -60,9 +126,7 @@ export async function getProducts({
     }
 }
 
-export async function getProductById(id) {
-    await delay()
-    const product = products.find((p) => p.id === Number(id))
-    if (!product) throw new Error('Товар не знайдено')
-    return product
+export async function getProductBySlug(slug) {
+    const raw = await apiGet(`/api/products/${encodeURIComponent(slug)}`)
+    return mapProduct(raw)
 }

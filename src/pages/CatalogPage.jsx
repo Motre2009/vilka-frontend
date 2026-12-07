@@ -6,12 +6,8 @@ import ProductCardSkeleton from '../components/product/ProductCardSkeleton'
 import ProductFilters from '../components/product/ProductFilters'
 import Button from '../components/ui/Button'
 import Pagination from '../components/ui/Pagination'
-import {
-    ChevronIcon,
-    CloseIcon,
-    FilterIcon,
-    PlugIcon,
-} from '../components/ui/Icons'
+import { ChevronIcon, CloseIcon, FilterIcon, PlugIcon } from '../components/ui/Icons'
+import ErrorState from '../components/ui/ErrorState'
 import { useCatalog } from '../hooks/useCatalog'
 import { formatPrice } from '../utils/formatPrice'
 
@@ -51,7 +47,7 @@ export default function CatalogPage() {
     const [isFiltersOpen, setIsFiltersOpen] = useState(false)
     const [resetVersion, setResetVersion] = useState(0)
 
-    const { items, total, totalPages, loading, error } = useCatalog({
+    const { items, total, totalPages, loading, error, retry } = useCatalog({
         category: categorySlug,
         brand: brandParam,
         minPrice,
@@ -194,12 +190,9 @@ export default function CatalogPage() {
     const categoryParams = new URLSearchParams(searchParams)
     categoryParams.delete('page')
     const categoryQuery = categoryParams.toString()
-    const withCategoryQuery = (path) =>
-        categoryQuery ? `${path}?${categoryQuery}` : path
+    const withCategoryQuery = (path) => (categoryQuery ? `${path}?${categoryQuery}` : path)
 
-    const heading = categorySlug
-        ? categoryName || 'Категорія'
-        : 'Усі товари'
+    const heading = categorySlug ? categoryName || 'Категорія' : 'Усі товари'
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
@@ -229,10 +222,7 @@ export default function CatalogPage() {
                             <li aria-hidden="true">
                                 <ChevronIcon className="h-3.5 w-3.5 text-muted" />
                             </li>
-                            <li
-                                aria-current="page"
-                                className="text-muted"
-                            >
+                            <li aria-current="page" className="text-muted">
                                 {categoryName || 'Категорія'}
                             </li>
                         </>
@@ -244,18 +234,14 @@ export default function CatalogPage() {
                 </ol>
             </nav>
 
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-                {heading}
-            </h1>
+            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{heading}</h1>
 
             <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
                 <Link
                     to={withCategoryQuery('/catalog')}
                     aria-current={!categorySlug ? 'page' : undefined}
                     className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium motion-safe:transition-colors ${
-                        !categorySlug
-                            ? 'border-ink bg-ink text-cream'
-                            : 'border-line bg-white text-ink hover:bg-sand'
+                        !categorySlug ? 'border-ink bg-ink text-cream' : 'border-line bg-white text-ink hover:bg-sand'
                     }`}
                 >
                     Усі
@@ -282,19 +268,12 @@ export default function CatalogPage() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        className="lg:hidden"
-                        onClick={() => setIsFiltersOpen(true)}
-                    >
+                    <Button variant="secondary" size="sm" className="lg:hidden" onClick={() => setIsFiltersOpen(true)}>
                         <FilterIcon className="h-4 w-4" />
                         Фільтри
                         {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                     </Button>
-                    {!loading && !error && (
-                        <p className="text-sm text-muted">Знайдено: {total}</p>
-                    )}
+                    {!loading && !error && <p className="text-sm text-muted">Знайдено: {total}</p>}
                 </div>
 
                 <label className="flex items-center gap-2 text-sm text-muted">
@@ -390,18 +369,12 @@ export default function CatalogPage() {
                             ))}
                         </div>
                     ) : error ? (
-                        <p className="rounded-2xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
-                            Не вдалося завантажити товари: {error}
-                        </p>
+                        <ErrorState error={error} onRetry={retry} />
                     ) : items.length === 0 ? (
                         <div className="rounded-2xl border border-dashed border-line bg-sand px-6 py-16 text-center">
                             <PlugIcon className="mx-auto h-10 w-10 text-muted" />
-                            <p className="mt-4 text-lg font-semibold text-ink">
-                                Нічого не знайдено
-                            </p>
-                            <p className="mt-1 text-sm text-muted">
-                                Спробуйте змінити фільтри або пошуковий запит.
-                            </p>
+                            <p className="mt-4 text-lg font-semibold text-ink">Нічого не знайдено</p>
+                            <p className="mt-1 text-sm text-muted">Спробуйте змінити фільтри або пошуковий запит.</p>
                             <Button className="mt-5" onClick={handleEmptyReset}>
                                 Скинути фільтри
                             </Button>
@@ -421,19 +394,11 @@ export default function CatalogPage() {
 
             {isFiltersOpen && (
                 <div className="fixed inset-0 z-50 lg:hidden">
-                    <div
-                        className="absolute inset-0 bg-ink/40"
-                        onClick={() => setIsFiltersOpen(false)}
-                    />
+                    <div className="absolute inset-0 bg-ink/40" onClick={() => setIsFiltersOpen(false)} />
                     <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-cream p-5 shadow-soft-hover">
-                        <div
-                            aria-hidden="true"
-                            className="mx-auto mb-4 h-1 w-10 rounded-full bg-line"
-                        />
+                        <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
                         <div className="mb-4 flex items-center justify-between">
-                            <h2 className="text-lg font-semibold text-ink">
-                                Фільтри
-                            </h2>
+                            <h2 className="text-lg font-semibold text-ink">Фільтри</h2>
                             <button
                                 type="button"
                                 onClick={() => setIsFiltersOpen(false)}

@@ -18,8 +18,7 @@ function pluralizeCount(count) {
 }
 
 export default function CartPage() {
-    const { items, totalCount, totalPrice, setQuantity, removeItem, clearCart } =
-        useCart()
+    const { items, totalCount, totalPrice, setQuantity, removeItem, clearCart } = useCart()
     const [message, setMessage] = useState('')
 
     if (items.length === 0) {
@@ -27,12 +26,8 @@ export default function CartPage() {
             <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-lg rounded-2xl border border-dashed border-line bg-sand px-6 py-16 text-center">
                     <CartIcon className="mx-auto h-10 w-10 text-muted" />
-                    <h1 className="mt-4 text-2xl font-semibold text-ink sm:text-3xl">
-                        Кошик порожній
-                    </h1>
-                    <p className="mt-2 text-sm text-muted">
-                        Додайте товари з каталогу, щоб оформити замовлення.
-                    </p>
+                    <h1 className="mt-4 text-2xl font-semibold text-ink sm:text-3xl">Кошик порожній</h1>
+                    <p className="mt-2 text-sm text-muted">Додайте товари з каталогу, щоб оформити замовлення.</p>
                     <Button to="/catalog" size="lg" className="mt-6">
                         До каталогу
                     </Button>
@@ -43,9 +38,7 @@ export default function CartPage() {
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-            <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
-                Кошик
-            </h1>
+            <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">Кошик</h1>
             <p className="mt-1 text-sm text-muted">{pluralizeCount(totalCount)}</p>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
@@ -55,7 +48,7 @@ export default function CartPage() {
                             key={item.id}
                             className="flex gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft"
                         >
-                            <Link to={`/product/${item.id}`} className="shrink-0">
+                            <Link to={`/product/${item.slug}`} className="shrink-0">
                                 <ProductImage
                                     src={item.image}
                                     alt={item.name}
@@ -71,7 +64,7 @@ export default function CartPage() {
                                         </span>
                                         <h2 className="mt-0.5 text-sm font-medium text-ink">
                                             <Link
-                                                to={`/product/${item.id}`}
+                                                to={`/product/${item.slug}`}
                                                 className="underline-offset-4 hover:underline"
                                             >
                                                 {item.name}
@@ -92,12 +85,7 @@ export default function CartPage() {
                                     <div className="flex items-center gap-1 rounded-xl border border-line">
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                setQuantity(
-                                                    item.id,
-                                                    item.quantity - 1
-                                                )
-                                            }
+                                            onClick={() => setQuantity(item.id, item.quantity - 1)}
                                             disabled={item.quantity <= 1}
                                             aria-label={`Зменшити кількість ${item.name}`}
                                             className="rounded-l-xl px-3 py-1.5 text-lg leading-none text-ink motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
@@ -109,12 +97,7 @@ export default function CartPage() {
                                         </span>
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                setQuantity(
-                                                    item.id,
-                                                    item.quantity + 1
-                                                )
-                                            }
+                                            onClick={() => setQuantity(item.id, item.quantity + 1)}
                                             disabled={item.quantity >= 10}
                                             aria-label={`Збільшити кількість ${item.name}`}
                                             className="rounded-r-xl px-3 py-1.5 text-lg leading-none text-ink motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
@@ -124,13 +107,9 @@ export default function CartPage() {
                                     </div>
 
                                     <div className="text-right">
-                                        <p className="text-xs text-muted">
-                                            {formatPrice(item.price)} / шт.
-                                        </p>
+                                        <p className="text-xs text-muted">{formatPrice(item.price)} / шт.</p>
                                         <p className="font-display text-base font-semibold text-ink">
-                                            {formatPrice(
-                                                item.price * item.quantity
-                                            )}
+                                            {formatPrice(item.price * item.quantity)}
                                         </p>
                                     </div>
                                 </div>
@@ -142,29 +121,17 @@ export default function CartPage() {
                 <aside className="rounded-2xl border border-line bg-white p-5 shadow-soft sm:p-6 lg:sticky lg:top-28">
                     <h2 className="text-lg font-semibold text-ink">Разом</h2>
                     <dl className="mt-4 flex items-center justify-between text-sm">
-                        <dt className="text-muted">
-                            {pluralizeCount(totalCount)}
-                        </dt>
-                        <dd className="font-medium text-ink">
-                            {formatPrice(totalPrice)}
-                        </dd>
+                        <dt className="text-muted">{pluralizeCount(totalCount)}</dt>
+                        <dd className="font-medium text-ink">{formatPrice(totalPrice)}</dd>
                     </dl>
                     <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-                        <span className="text-sm font-medium text-ink">
-                            До сплати
-                        </span>
-                        <span className="font-display text-2xl font-semibold text-ink">
-                            {formatPrice(totalPrice)}
-                        </span>
+                        <span className="text-sm font-medium text-ink">До сплати</span>
+                        <span className="font-display text-2xl font-semibold text-ink">{formatPrice(totalPrice)}</span>
                     </div>
                     <Button
                         size="lg"
                         className="mt-5 w-full"
-                        onClick={() =>
-                            setMessage(
-                                "Оформлення замовлення з'явиться після підключення бекенду"
-                            )
-                        }
+                        onClick={() => setMessage("Оформлення замовлення з'явиться після підключення бекенду")}
                     >
                         Оформити замовлення
                     </Button>
@@ -173,12 +140,7 @@ export default function CartPage() {
                             {message}
                         </p>
                     )}
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-2 w-full"
-                        onClick={clearCart}
-                    >
+                    <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={clearCart}>
                         Очистити кошик
                     </Button>
                 </aside>

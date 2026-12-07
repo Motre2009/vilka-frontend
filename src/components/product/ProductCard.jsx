@@ -6,8 +6,7 @@ import { CartIcon, CheckIcon, StarIcon } from '../ui/Icons'
 import ProductImage from '../ui/ProductImage'
 
 export default function ProductCard({ product }) {
-    const { id, name, brand, price, oldPrice, rating, images, inStock, specs } =
-        product
+    const { slug, name, brand, price, oldPrice, rating, images, inStock, specs } = product
     const { addItem } = useCart()
     const [added, setAdded] = useState(false)
     const timerRef = useRef(null)
@@ -21,10 +20,7 @@ export default function ProductCard({ product }) {
         timerRef.current = setTimeout(() => setAdded(false), 1500)
     }
 
-    const discount =
-        oldPrice && oldPrice > price
-            ? Math.round((1 - price / oldPrice) * 100)
-            : 0
+    const discount = oldPrice && oldPrice > price ? Math.round((1 - price / oldPrice) * 100) : 0
     const keySpecs = specs ? Object.values(specs).slice(0, 2) : []
 
     return (
@@ -50,56 +46,33 @@ export default function ProductCard({ product }) {
                     type="button"
                     onClick={handleAdd}
                     disabled={!inStock}
-                    aria-label={
-                        added ? 'Додано в кошик' : `Додати ${name} в кошик`
-                    }
+                    aria-label={added ? 'Додано в кошик' : `Додати ${name} в кошик`}
                     className="absolute bottom-3 right-3 z-10 rounded-full border border-line bg-white p-2.5 text-ink shadow-soft motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {added ? (
-                        <CheckIcon className="h-5 w-5 text-ok" />
-                    ) : (
-                        <CartIcon className="h-5 w-5" />
-                    )}
+                    {added ? <CheckIcon className="h-5 w-5 text-ok" /> : <CartIcon className="h-5 w-5" />}
                 </button>
             </div>
 
             <div className="flex flex-1 flex-col gap-1 p-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                    {brand}
-                </span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted">{brand}</span>
                 <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-ink">
-                    <Link
-                        to={`/product/${id}`}
-                        className="after:absolute after:inset-0 after:content-['']"
-                    >
+                    <Link to={`/product/${slug}`} className="after:absolute after:inset-0 after:content-['']">
                         {name}
                     </Link>
                 </h3>
-                {keySpecs.length > 0 && (
-                    <p className="line-clamp-1 text-xs text-muted">
-                        {keySpecs.join(' · ')}
-                    </p>
-                )}
+                {keySpecs.length > 0 && <p className="line-clamp-1 text-xs text-muted">{keySpecs.join(' · ')}</p>}
                 <div className="flex items-center gap-1 text-sm text-muted">
                     <StarIcon className="h-4 w-4 text-accent" />
                     <span>{rating}</span>
                 </div>
                 <div className="mt-auto flex items-baseline gap-2 pt-2">
-                    <span className="font-display text-lg font-semibold text-ink">
-                        {formatPrice(price)}
-                    </span>
-                    {oldPrice && (
-                        <span className="text-sm text-muted line-through">
-                            {formatPrice(oldPrice)}
-                        </span>
-                    )}
+                    <span className="font-display text-lg font-semibold text-ink">{formatPrice(price)}</span>
+                    {oldPrice && <span className="text-sm text-muted line-through">{formatPrice(oldPrice)}</span>}
                 </div>
                 <p className="flex items-center gap-1.5 text-xs text-muted">
                     <span
                         aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                            inStock ? 'bg-ok' : 'bg-danger'
-                        }`}
+                        className={`h-1.5 w-1.5 rounded-full ${inStock ? 'bg-ok' : 'bg-danger'}`}
                     />
                     {inStock ? 'Є в наявності' : 'Немає в наявності'}
                 </p>

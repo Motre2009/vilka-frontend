@@ -6,13 +6,7 @@ import ProductCardSkeleton from '../components/product/ProductCardSkeleton'
 import Button from '../components/ui/Button'
 import ProductImage from '../components/ui/ProductImage'
 import Skeleton from '../components/ui/Skeleton'
-import {
-    ArrowRightIcon,
-    RefreshIcon,
-    ShieldIcon,
-    TruckIcon,
-    WalletIcon,
-} from '../components/ui/Icons'
+import { ArrowRightIcon, RefreshIcon, ShieldIcon, TruckIcon, WalletIcon } from '../components/ui/Icons'
 import { formatPrice } from '../utils/formatPrice'
 
 const ADVANTAGES = [
@@ -53,9 +47,7 @@ const discountOf = (product) => 1 - product.price / product.oldPrice
 function SectionHeading({ title }) {
     return (
         <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">
-                {title}
-            </h2>
+            <h2 className="text-2xl font-semibold text-ink sm:text-3xl">{title}</h2>
             <Link
                 to="/catalog"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:decoration-2"
@@ -81,12 +73,11 @@ export default function HomePage() {
 
         async function load() {
             try {
-                const [categoryList, allData, popularData] =
-                    await Promise.all([
-                        getCategories(),
-                        getProducts({ limit: 100 }),
-                        getProducts({ sort: 'rating', limit: 4 }),
-                    ])
+                const [categoryList, allData, popularData] = await Promise.all([
+                    getCategories(),
+                    getProducts({ limit: 100 }),
+                    getProducts({ sort: 'rating', limit: 4 }),
+                ])
 
                 const cards = await Promise.all(
                     categoryList.map((category) =>
@@ -97,8 +88,8 @@ export default function HomePage() {
                             category,
                             product: data.items[0] ?? null,
                             total: data.total,
-                        }))
-                    )
+                        })),
+                    ),
                 )
 
                 if (!active) return
@@ -141,8 +132,8 @@ export default function HomePage() {
                         Підключайся до кращої техніки
                     </h1>
                     <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">
-                        Смартфони, ноутбуки, навушники та телевізори — усе для
-                        життя й роботи. Швидка доставка по Україні.
+                        Смартфони, ноутбуки, навушники та телевізори — усе для життя й роботи. Швидка доставка по
+                        Україні.
                     </p>
 
                     <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -166,27 +157,15 @@ export default function HomePage() {
                         ) : error ? null : (
                             <>
                                 <div>
-                                    <p className="font-display text-2xl font-semibold text-ink">
-                                        {totalProducts}
-                                    </p>
+                                    <p className="font-display text-2xl font-semibold text-ink">{totalProducts}</p>
                                     <p className="text-sm text-muted">
-                                        {declOfNum(totalProducts, [
-                                            'товар',
-                                            'товари',
-                                            'товарів',
-                                        ])}
+                                        {declOfNum(totalProducts, ['товар', 'товари', 'товарів'])}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="font-display text-2xl font-semibold text-ink">
-                                        {categories.length}
-                                    </p>
+                                    <p className="font-display text-2xl font-semibold text-ink">{categories.length}</p>
                                     <p className="text-sm text-muted">
-                                        {declOfNum(categories.length, [
-                                            'категорія',
-                                            'категорії',
-                                            'категорій',
-                                        ])}
+                                        {declOfNum(categories.length, ['категорія', 'категорії', 'категорій'])}
                                     </p>
                                 </div>
                             </>
@@ -207,7 +186,7 @@ export default function HomePage() {
                     ) : featured ? (
                         <>
                             <Link
-                                to={`/product/${featured.id}`}
+                                to={`/product/${featured.slug}`}
                                 aria-label={featured.name}
                                 className="relative z-10 block w-[70%] max-w-[280px]"
                             >
@@ -222,12 +201,8 @@ export default function HomePage() {
                                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                                     {featured.brand}
                                 </p>
-                                <p className="mt-1 font-display text-base font-semibold text-ink">
-                                    {featured.name}
-                                </p>
-                                <p className="mt-1 text-sm text-muted">
-                                    {formatPrice(featured.price)}
-                                </p>
+                                <p className="mt-1 font-display text-base font-semibold text-ink">{featured.name}</p>
+                                <p className="mt-1 text-sm text-muted">{formatPrice(featured.price)}</p>
                             </div>
                         </>
                     ) : null}
@@ -251,12 +226,8 @@ export default function HomePage() {
                                 <Icon className="h-5 w-5" />
                             </span>
                             <div>
-                                <p className="text-sm font-semibold text-ink">
-                                    {title}
-                                </p>
-                                <p className="mt-1 text-xs text-muted">
-                                    {text}
-                                </p>
+                                <p className="text-sm font-semibold text-ink">{title}</p>
+                                <p className="mt-1 text-xs text-muted">{text}</p>
                             </div>
                         </div>
                     ))}
@@ -281,9 +252,7 @@ export default function HomePage() {
                                     key={category.id}
                                     to={`/catalog/${category.slug}`}
                                     className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft motion-safe:transition-all motion-safe:duration-200 hover:-translate-y-1 hover:shadow-soft-hover ${
-                                        index === 0
-                                            ? 'sm:col-span-2 lg:row-span-2'
-                                            : ''
+                                        index === 0 ? 'sm:col-span-2 lg:row-span-2' : ''
                                     }`}
                                 >
                                     <ProductImage
@@ -298,12 +267,7 @@ export default function HomePage() {
                                                 {category.name}
                                             </h3>
                                             <p className="mt-1 text-sm text-muted">
-                                                {total}{' '}
-                                                {declOfNum(total, [
-                                                    'товар',
-                                                    'товари',
-                                                    'товарів',
-                                                ])}
+                                                {total} {declOfNum(total, ['товар', 'товари', 'товарів'])}
                                             </p>
                                         </div>
                                         <span className="rounded-full bg-sand p-2 text-ink motion-safe:transition-colors group-hover:bg-accent-soft">
@@ -322,15 +286,8 @@ export default function HomePage() {
                     <SectionHeading title="Знижки" />
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {loading
-                            ? Array.from({ length: 4 }, (_, index) => (
-                                  <ProductCardSkeleton key={index} />
-                              ))
-                            : saleProducts.map((product) => (
-                                  <ProductCard
-                                      key={product.id}
-                                      product={product}
-                                  />
-                              ))}
+                            ? Array.from({ length: 4 }, (_, index) => <ProductCardSkeleton key={index} />)
+                            : saleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
                     </div>
                 </section>
             )}
@@ -340,27 +297,17 @@ export default function HomePage() {
                     <SectionHeading title="Хіти продажів" />
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {loading
-                            ? Array.from({ length: 4 }, (_, index) => (
-                                  <ProductCardSkeleton key={index} />
-                              ))
-                            : popularProducts.map((product) => (
-                                  <ProductCard
-                                      key={product.id}
-                                      product={product}
-                                  />
-                              ))}
+                            ? Array.from({ length: 4 }, (_, index) => <ProductCardSkeleton key={index} />)
+                            : popularProducts.map((product) => <ProductCard key={product.id} product={product} />)}
                     </div>
                 </section>
             )}
 
             <section className="mt-12 sm:mt-16">
                 <div className="rounded-3xl bg-ink px-6 py-10 text-cream sm:px-10 sm:py-12">
-                    <h2 className="text-2xl font-semibold text-cream sm:text-3xl">
-                        Не знаєте, що обрати?
-                    </h2>
+                    <h2 className="text-2xl font-semibold text-cream sm:text-3xl">Не знаєте, що обрати?</h2>
                     <p className="mt-3 max-w-xl text-sm text-cream/70 sm:text-base">
-                        Перегляньте каталог — ми зібрали найкращу техніку за
-                        приємними цінами.
+                        Перегляньте каталог — ми зібрали найкращу техніку за приємними цінами.
                     </p>
                     <Button to="/catalog" size="lg" className="mt-6">
                         Відкрити каталог

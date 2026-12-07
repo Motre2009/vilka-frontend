@@ -33,7 +33,7 @@ function cartReducer(items, action) {
                               ...item,
                               quantity: clampQuantity(item.quantity + 1),
                           }
-                        : item
+                        : item,
                 )
             }
 
@@ -52,9 +52,7 @@ function cartReducer(items, action) {
         }
         case 'setQuantity':
             return items.map((item) =>
-                item.id === action.id
-                    ? { ...item, quantity: clampQuantity(action.quantity) }
-                    : item
+                item.id === action.id ? { ...item, quantity: clampQuantity(action.quantity) } : item,
             )
         case 'remove':
             return items.filter((item) => item.id !== action.id)
@@ -77,22 +75,17 @@ export default function CartProvider({ children }) {
     }, [items])
 
     const totalCount = items.reduce((sum, item) => sum + item.quantity, 0)
-    const totalPrice = items.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-    )
+    const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
 
     const value = {
         items,
         totalCount,
         totalPrice,
         addItem: (product) => dispatch({ type: 'add', product }),
-        setQuantity: (id, quantity) =>
-            dispatch({ type: 'setQuantity', id, quantity }),
+        setQuantity: (id, quantity) => dispatch({ type: 'setQuantity', id, quantity }),
         removeItem: (id) => dispatch({ type: 'remove', id }),
         clearCart: () => dispatch({ type: 'clear' }),
-        getQuantity: (id) =>
-            items.find((item) => item.id === id)?.quantity ?? 0,
+        getQuantity: (id) => items.find((item) => item.id === id)?.quantity ?? 0,
     }
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>

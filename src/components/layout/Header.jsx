@@ -4,6 +4,7 @@ import Logo from '../ui/Logo'
 import Button from '../ui/Button'
 import { CloseIcon, MenuIcon, SearchIcon, CartIcon } from '../ui/Icons'
 import { useCart } from '../../hooks/useCart'
+import { useAuth } from '../../hooks/useAuth'
 
 const catalogLinkClass = ({ isActive }) =>
     `px-2 py-2 text-sm font-medium motion-safe:transition-colors ${
@@ -23,7 +24,12 @@ export default function Header() {
     const [isOpen, setIsOpen] = useState(false)
     const [query, setQuery] = useState('')
     const { totalCount } = useCart()
+    const { user, status, logout } = useAuth()
     const navigate = useNavigate()
+
+    const displayName = user?.fullName || user?.email || ''
+    const shortName =
+        displayName.length > 18 ? `${displayName.slice(0, 18)}…` : displayName
 
     useEffect(() => {
         if (!isOpen) return
@@ -48,6 +54,16 @@ export default function Header() {
 
     function closeMenu() {
         setIsOpen(false)
+    }
+
+    async function handleLogout() {
+        closeMenu()
+
+        try {
+            await logout()
+        } finally {
+            navigate('/')
+        }
     }
 
     const searchForm = (
@@ -88,12 +104,41 @@ export default function Header() {
                         <NavLink to="/catalog" className={catalogLinkClass}>
                             Каталог
                         </NavLink>
-                        <Button to="/login" variant="ghost" size="sm">
-                            Вхід
-                        </Button>
-                        <Button to="/register" variant="primary" size="sm">
-                            Реєстрація
-                        </Button>
+                        {status === 'loading' ? (
+                            <span
+                                aria-hidden="true"
+                                className="block h-8 w-40"
+                            />
+                        ) : status === 'authenticated' ? (
+                            <>
+                                <span
+                                    title={displayName}
+                                    className="max-w-[12rem] truncate px-2 text-sm font-medium text-ink"
+                                >
+                                    {shortName}
+                                </span>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={handleLogout}
+                                >
+                                    Вийти
+                                </Button>
+                            </>
+                        ) : (
+                            <>
+                                <Button to="/login" variant="ghost" size="sm">
+                                    Вхід
+                                </Button>
+                                <Button
+                                    to="/register"
+                                    variant="primary"
+                                    size="sm"
+                                >
+                                    Реєстрація
+                                </Button>
+                            </>
+                        )}
                     </nav>
 
                     <div className="ml-auto flex items-center gap-1">
@@ -146,24 +191,50 @@ export default function Header() {
                                 Кошик
                                 {totalCount > 0 ? ` (${totalCount})` : ''}
                             </NavLink>
-                            <Button
-                                to="/login"
-                                variant="ghost"
-                                size="sm"
-                                className="w-full"
-                                onClick={closeMenu}
-                            >
-                                Вхід
-                            </Button>
-                            <Button
-                                to="/register"
-                                variant="primary"
-                                size="sm"
-                                className="w-full"
-                                onClick={closeMenu}
-                            >
-                                Реєстрація
-                            </Button>
+                            {status === 'loading' ? (
+                                <span
+                                    aria-hidden="true"
+                                    className="block h-9 w-full"
+                                />
+                            ) : status === 'authenticated' ? (
+                                <>
+                                    <span
+                                        title={displayName}
+                                        className="truncate px-3 py-2 text-sm font-medium text-ink"
+                                    >
+                                        {shortName}
+                                    </span>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full"
+                                        onClick={handleLogout}
+                                    >
+                                        Вийти
+                                    </Button>
+                                </>
+                            ) : (
+                                <>
+                                    <Button
+                                        to="/login"
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full"
+                                        onClick={closeMenu}
+                                    >
+                                        Вхід
+                                    </Button>
+                                    <Button
+                                        to="/register"
+                                        variant="primary"
+                                        size="sm"
+                                        className="w-full"
+                                        onClick={closeMenu}
+                                    >
+                                        Реєстрація
+                                    </Button>
+                                </>
+                            )}
                         </nav>
                     </div>
                 )}

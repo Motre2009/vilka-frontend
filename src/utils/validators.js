@@ -15,6 +15,9 @@ export function validateEmail(value) {
 export function validatePassword(value) {
     if (!value) return 'Введіть пароль'
     if (value.length < 8) return 'Пароль має містити щонайменше 8 символів'
+    if (!/[0-9]/.test(value)) return 'Пароль має містити хоча б одну цифру'
+    if (!/\p{Lu}/u.test(value)) return 'Пароль має містити хоча б одну велику літеру'
+    if (!/\p{Ll}/u.test(value)) return 'Пароль має містити хоча б одну малу літеру'
     return ''
 }
 

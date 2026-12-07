@@ -1,37 +1,27 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { register } from '../api/auth'
+import { Link, Navigate } from 'react-router-dom'
+import { resendConfirmation } from '../api/auth'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Logo from '../components/ui/Logo'
 import { CheckIcon } from '../components/ui/Icons'
-import {
-    validateEmail,
-    validateName,
-    validatePassword,
-    validatePasswordConfirmation,
-} from '../utils/validators'
+import { useAuth } from '../hooks/useAuth'
+import { mapAuthError } from '../utils/authErrors'
+import { validateEmail, validateName, validatePassword, validatePasswordConfirmation } from '../utils/validators'
 
-const BENEFITS = [
-    'Зберігайте історію замовлень',
-    'Оформлюйте покупки швидше',
-    'Отримуйте персональні пропозиції',
-]
+const BENEFITS = ['Зберігайте історію замовлень', 'Оформлюйте покупки швидше', 'Отримуйте персональні пропозиції']
 
 function validate(values) {
     return {
         name: validateName(values.name),
         email: validateEmail(values.email),
         password: validatePassword(values.password),
-        confirmPassword: validatePasswordConfirmation(
-            values.password,
-            values.confirmPassword
-        ),
+        confirmPassword: validatePasswordConfirmation(values.password, values.confirmPassword),
     }
 }
 
 export default function RegisterPage() {
-    const navigate = useNavigate()
+    const { register, status } = useAuth()
 
     const [values, setValues] = useState({
         name: '',
@@ -54,14 +44,20 @@ export default function RegisterPage() {
     const [submitting, setSubmitting] = useState(false)
     const [formError, setFormError] = useState('')
     const [success, setSuccess] = useState(null)
+    const [resendStatus, setResendStatus] = useState('idle')
+    const [cooldown, setCooldown] = useState(0)
 
     useEffect(() => {
-        if (!success) return
+        if (cooldown <= 0) return
 
-        const timer = setTimeout(() => navigate('/'), 1500)
+        const timer = setTimeout(() => setCooldown((value) => value - 1), 1000)
 
         return () => clearTimeout(timer)
-    }, [success, navigate])
+    }, [cooldown])
+
+    if (status === 'authenticated' && !submitting && !success) {
+        return <Navigate to="/" replace />
+    }
 
     function handleChange(event) {
         const { name, value } = event.target
@@ -95,16 +91,39 @@ export default function RegisterPage() {
         setFormError('')
 
         try {
-            const result = await register({
-                name: values.name.trim(),
+            await register({
+                fullName: values.name.trim(),
                 email: values.email.trim(),
                 password: values.password,
             })
-            setSuccess(result)
-        } catch {
-            setFormError('Не вдалося зареєструватися. Спробуйте ще раз.')
+            setSuccess({ email: values.email.trim() })
+        } catch (error) {
+            const mapped = mapAuthError(error)
+            setErrors((prev) => ({
+                ...prev,
+                name: mapped.fieldErrors.fullName,
+                email: mapped.fieldErrors.email,
+                password: mapped.fieldErrors.password,
+                confirmPassword: '',
+            }))
+            setFormError(mapped.formError)
         } finally {
             setSubmitting(false)
+        }
+    }
+
+    async function handleResend() {
+        if (!success || resendStatus === 'sending' || cooldown > 0) return
+
+        setResendStatus('sending')
+
+        try {
+            await resendConfirmation(success.email)
+            setResendStatus('sent')
+        } catch (error) {
+            setResendStatus(error?.kind === 'rate_limit' ? 'rate-limit' : 'error')
+        } finally {
+            setCooldown(30)
         }
     }
 
@@ -120,52 +139,72 @@ export default function RegisterPage() {
                             Створіть акаунт Vilka
                         </h2>
                         <p className="mt-3 text-sm text-cream/70">
-                            Реєстрація займає хвилину, а покупки стають
-                            зручнішими.
+                            Реєстрація займає хвилину, а покупки стають зручнішими.
                         </p>
                         <ul className="mt-8 space-y-4">
                             {BENEFITS.map((text) => (
-                                <li
-                                    key={text}
-                                    className="flex items-start gap-3"
-                                >
+                                <li key={text} className="flex items-start gap-3">
                                     <span className="mt-0.5 rounded-full bg-accent-soft p-1 text-ink">
                                         <CheckIcon className="h-4 w-4" />
                                     </span>
-                                    <span className="text-sm text-cream/80">
-                                        {text}
-                                    </span>
+                                    <span className="text-sm text-cream/80">{text}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                    <p className="mt-10 text-xs text-cream/50">
-                        Швидко · Безпечно · Зручно
-                    </p>
+                    <p className="mt-10 text-xs text-cream/50">Швидко · Безпечно · Зручно</p>
                 </aside>
 
                 <div className="p-6 sm:p-8 lg:p-10">
-                    <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
-                        Реєстрація
-                    </h1>
-                    <p className="mt-2 text-sm text-muted">
-                        Створіть акаунт Vilka, щоб зберігати замовлення.
-                    </p>
+                    <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Реєстрація</h1>
+                    <p className="mt-2 text-sm text-muted">Створіть акаунт Vilka, щоб зберігати замовлення.</p>
 
                     {success ? (
-                        <div className="mt-6 flex items-start gap-2 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm font-medium text-ok">
-                            <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                            <span>
-                                Вітаємо, {success.user.name}! Реєстрація
-                                успішна. Перенаправляємо на головну…
-                            </span>
+                        <div className="mt-6 rounded-2xl border border-ok/20 bg-ok/10 p-5 text-sm text-ok">
+                            <div className="flex items-start gap-2 font-medium">
+                                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                                <p role="status">
+                                    Акаунт створено. Ми намагалися надіслати лист для підтвердження на{' '}
+                                    <span className="font-semibold">{success.email}</span>. Якщо його немає, натисніть
+                                    «Надіслати ще раз». Для входу підтвердження не обов'язкове..
+                                </p>
+                            </div>
+                            <p className="mt-2 text-ok/80">
+                                Перевірте вхідні повідомлення й перейдіть за посиланням із листа.
+                            </p>
+
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="mt-4 w-full"
+                                onClick={handleResend}
+                                disabled={resendStatus === 'sending' || cooldown > 0}
+                            >
+                                {resendStatus === 'sending'
+                                    ? 'Відправка...'
+                                    : cooldown > 0
+                                      ? `Надіслати ще раз (${cooldown} с)`
+                                      : 'Надіслати ще раз'}
+                            </Button>
+
+                            {resendStatus === 'sent' && (
+                                <p role="status" className="mt-2 text-ok">
+                                    Лист надіслано ще раз.
+                                </p>
+                            )}
+                            {resendStatus === 'rate-limit' && (
+                                <p role="alert" className="mt-2 text-danger">
+                                    Забагато спроб. Зачекайте хвилину.
+                                </p>
+                            )}
+                            {resendStatus === 'error' && (
+                                <p role="alert" className="mt-2 text-danger">
+                                    Не вдалося надіслати лист. Спробуйте пізніше.
+                                </p>
+                            )}
                         </div>
                     ) : (
-                        <form
-                            noValidate
-                            onSubmit={handleSubmit}
-                            className="mt-6 space-y-4"
-                        >
+                        <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
                             {formError && (
                                 <p className="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
                                     {formError}
@@ -195,17 +234,22 @@ export default function RegisterPage() {
                                 error={showError('email')}
                             />
 
-                            <Input
-                                label="Пароль"
-                                name="password"
-                                type="password"
-                                autoComplete="new-password"
-                                placeholder="Мінімум 8 символів"
-                                value={values.password}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                error={showError('password')}
-                            />
+                            <div>
+                                <Input
+                                    label="Пароль"
+                                    name="password"
+                                    type="password"
+                                    autoComplete="new-password"
+                                    placeholder="Мінімум 8 символів"
+                                    value={values.password}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    error={showError('password')}
+                                />
+                                <p className="mt-1.5 text-xs text-muted">
+                                    Мінімум 8 символів, одна цифра, велика й мала літери.
+                                </p>
+                            </div>
 
                             <Input
                                 label="Підтвердження пароля"
@@ -219,14 +263,8 @@ export default function RegisterPage() {
                                 error={showError('confirmPassword')}
                             />
 
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={submitting}
-                            >
-                                {submitting
-                                    ? 'Відправка...'
-                                    : 'Зареєструватися'}
+                            <Button type="submit" className="w-full" disabled={submitting}>
+                                {submitting ? 'Відправка...' : 'Зареєструватися'}
                             </Button>
                         </form>
                     )}

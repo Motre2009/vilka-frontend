@@ -1,19 +1,40 @@
-const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms))
+import { apiGet, apiSend } from './client'
 
-function createToken() {
-    return `mock-token-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-}
-
-export async function login(email, password) {
-    await delay()
-    if (!password) throw new Error('Введіть пароль')
-    return {
-        user: { id: 1, name: email.split('@')[0], email },
-        token: createToken(),
+export async function getCurrentUser() {
+    try {
+        return await apiGet('/api/auth/me')
+    } catch (error) {
+        if (error?.kind === 'unauthorized') return null
+        throw error
     }
 }
 
-export async function register({ name, email }) {
-    await delay()
-    return { user: { id: Date.now(), name, email }, token: createToken() }
+export async function login(email, password) {
+    await apiSend('POST', '/api/auth/login', { email, password })
+    return getCurrentUser()
+}
+
+export async function register({ fullName, email, password }) {
+    await apiSend('POST', '/api/auth/register', { fullName, email, password })
+    return login(email, password)
+}
+
+export function logout() {
+    return apiSend('POST', '/api/auth/logout')
+}
+
+export function confirmEmail(userId, token) {
+    return apiSend('POST', '/api/auth/confirm-email', { userId, token })
+}
+
+export function resendConfirmation(email) {
+    return apiSend('POST', '/api/auth/resend-confirmation', { email })
+}
+
+export function forgotPassword(email) {
+    return apiSend('POST', '/api/auth/forgot-password', { email })
+}
+
+export function resetPassword({ email, token, newPassword }) {
+    return apiSend('POST', '/api/auth/reset-password', { email, token, newPassword })
 }

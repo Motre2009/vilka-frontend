@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { login } from '../api/auth'
+import {
+    Link,
+    Navigate,
+    useLocation,
+    useNavigate,
+    useSearchParams,
+} from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import Logo from '../components/ui/Logo'
 import { CheckIcon } from '../components/ui/Icons'
+import { useAuth } from '../hooks/useAuth'
+import { mapAuthError } from '../utils/authErrors'
 import { validateEmail, validatePassword } from '../utils/validators'
 
 const BENEFITS = [
@@ -22,6 +29,16 @@ function validate(values) {
 
 export default function LoginPage() {
     const navigate = useNavigate()
+    const location = useLocation()
+    const [searchParams] = useSearchParams()
+    const { login, status } = useAuth()
+
+    const nextParam = searchParams.get('next')
+    const nextPath =
+        nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+            ? nextParam
+            : '/'
+    const notice = location.state?.notice
 
     const [values, setValues] = useState({ email: '', password: '' })
     const [errors, setErrors] = useState({ email: '', password: '' })
@@ -33,10 +50,14 @@ export default function LoginPage() {
     useEffect(() => {
         if (!success) return
 
-        const timer = setTimeout(() => navigate('/'), 1500)
+        const timer = setTimeout(() => navigate(nextPath, { replace: true }), 1500)
 
         return () => clearTimeout(timer)
-    }, [success, navigate])
+    }, [success, navigate, nextPath])
+
+    if (status === 'authenticated' && !submitting && !success) {
+        return <Navigate to="/" replace />
+    }
 
     function handleChange(event) {
         const { name, value } = event.target
@@ -65,10 +86,16 @@ export default function LoginPage() {
         setFormError('')
 
         try {
-            const result = await login(values.email.trim(), values.password)
-            setSuccess(result)
-        } catch {
-            setFormError('Не вдалося увійти. Спробуйте ще раз.')
+            const user = await login(values.email.trim(), values.password)
+            setSuccess(user)
+        } catch (error) {
+            const mapped = mapAuthError(error)
+            setErrors((prev) => ({
+                ...prev,
+                email: mapped.fieldErrors.email,
+                password: mapped.fieldErrors.password,
+            }))
+            setFormError(mapped.formError)
         } finally {
             setSubmitting(false)
         }
@@ -118,12 +145,21 @@ export default function LoginPage() {
                         Увійдіть у свій акаунт Vilka.
                     </p>
 
+                    {notice && !success && (
+                        <p
+                            role="status"
+                            className="mt-4 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm font-medium text-ok"
+                        >
+                            {notice}
+                        </p>
+                    )}
+
                     {success ? (
                         <div className="mt-6 flex items-start gap-2 rounded-xl border border-ok/20 bg-ok/10 px-4 py-3 text-sm font-medium text-ok">
                             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" />
                             <span>
-                                Вітаємо, {success.user.name}! Вхід виконано.
-                                Перенаправляємо на головну…
+                                Вітаємо, {success.fullName || success.email}!
+                                Вхід виконано. Перенаправляємо…
                             </span>
                         </div>
                     ) : (
@@ -150,17 +186,31 @@ export default function LoginPage() {
                                 error={showError('email')}
                             />
 
-                            <Input
-                                label="Пароль"
-                                name="password"
-                                type="password"
-                                autoComplete="current-password"
-                                placeholder="Мінімум 8 символів"
-                                value={values.password}
-                                onChange={handleChange}
-                                onBlur={handleBlur}
-                                error={showError('password')}
-                            />
+                            <div>
+                                <Input
+                                    label="Пароль"
+                                    name="password"
+                                    type="password"
+                                    autoComplete="current-password"
+                                    placeholder="Мінімум 8 символів"
+                                    value={values.password}
+                                    onChange={handleChange}
+                                    onBlur={handleBlur}
+                                    error={showError('password')}
+                                />
+                                <p className="mt-1.5 text-xs text-muted">
+                                    Мінімум 8 символів, одна цифра, велика й
+                                    мала літери.
+                                </p>
+                                <div className="mt-2 text-right">
+                                    <Link
+                                        to="/forgot-password"
+                                        className="text-sm font-medium text-ink underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:decoration-2"
+                                    >
+                                        Забули пароль?
+                                    </Link>
+                                </div>
+                            </div>
 
                             <Button
                                 type="submit"

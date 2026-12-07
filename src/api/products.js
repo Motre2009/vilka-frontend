@@ -1,86 +1,29 @@
 import { apiGet } from './client'
 
-const CATEGORIES = [
-    { id: 2, slug: 'smartphones', name: 'Смартфони' },
-    { id: 4, slug: 'laptops', name: 'Ноутбуки' },
-    { id: 5, slug: 'headphones', name: 'Навушники' },
-    { id: 6, slug: 'tvs', name: 'Телевізори' },
-]
-
 function mapProduct(raw) {
     const price = Number(raw.price)
-    const oldPrice = Number(raw.oldPrice)
+    const oldPriceValue = Number(raw.oldPrice)
 
     return {
-        id: raw.id,
+        id: Number(raw.id),
         slug: raw.slug,
         name: raw.name,
         description: raw.description ?? '',
-        brand: raw.brand,
+        brand: raw.brand ?? '',
+        brandSlug: raw.brandSlug ?? '',
         price,
-        oldPrice: oldPrice > price ? oldPrice : undefined,
+        oldPrice:
+            Number.isFinite(oldPriceValue) && oldPriceValue > price
+                ? oldPriceValue
+                : undefined,
+        stockQuantity: Number(raw.stockQuantity),
         inStock: Boolean(raw.inStock),
         rating: Number(raw.rating),
+        reviewCount: Number(raw.reviewCount),
         images: raw.images ?? [],
-        categoryId: raw.categoryId,
+        categoryId: Number(raw.categoryId),
         specs: raw.specs ?? {},
     }
-}
-
-let allProductsPromise = null
-
-async function loadAllProducts() {
-    const pageSize = 50
-    const seen = new Set()
-    const result = []
-
-    for (let page = 1; page <= 20; page++) {
-        const data = await apiGet(`/api/products?limit=${pageSize}&page=${page}`)
-        const list = Array.isArray(data) ? data : (data.items ?? [])
-        let added = 0
-
-        for (const raw of list) {
-            if (!seen.has(raw.id)) {
-                seen.add(raw.id)
-                result.push(mapProduct(raw))
-                added++
-            }
-        }
-
-        if (list.length < pageSize || added === 0) break
-    }
-
-    return result.sort((a, b) => a.id - b.id)
-}
-
-function getAllProducts() {
-    if (!allProductsPromise) {
-        allProductsPromise = loadAllProducts().catch((error) => {
-            allProductsPromise = null
-            throw error
-        })
-    }
-    return allProductsPromise
-}
-
-export async function getCategories() {
-    const products = await getAllProducts()
-    const ids = new Set(products.map((p) => p.categoryId))
-
-    const known = CATEGORIES.filter((c) => ids.has(c.id))
-    const unknown = [...ids]
-        .filter((id) => !CATEGORIES.some((c) => c.id === id))
-        .map((id) => ({ id, slug: `category-${id}`, name: `Категорія ${id}` }))
-
-    return [...known, ...unknown]
-}
-
-export async function getBrands(categorySlug) {
-    const products = await getAllProducts()
-    const category = CATEGORIES.find((c) => c.slug === categorySlug)
-    const list = category ? products.filter((p) => p.categoryId === category.id) : products
-
-    return [...new Set(list.map((p) => p.brand))].sort()
 }
 
 export async function getProducts({
@@ -93,37 +36,69 @@ export async function getProducts({
     page = 1,
     limit = 6,
 } = {}) {
-    let result = [...(await getAllProducts())]
+    const params = new URLSearchParams()
 
-    if (category) {
-        const c = CATEGORIES.find((item) => item.slug === category)
-        result = c ? result.filter((p) => p.categoryId === c.id) : []
-    }
+    if (category) params.set('category', category)
+
     if (brand) {
-        const brands = (Array.isArray(brand) ? brand : brand.split(',')).map((b) => b.toLowerCase())
-        result = result.filter((p) => brands.includes(p.brand.toLowerCase()))
-    }
-    if (minPrice) result = result.filter((p) => p.price >= Number(minPrice))
-    if (maxPrice) result = result.filter((p) => p.price <= Number(maxPrice))
-    if (search) {
-        const q = search.toLowerCase()
-        result = result.filter((p) => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q))
+        const brandsValue = Array.isArray(brand) ? brand.join(',') : String(brand)
+        if (brandsValue) params.set('brands', brandsValue)
     }
 
-    if (sort === 'price_asc') result.sort((a, b) => a.price - b.price)
-    if (sort === 'price_desc') result.sort((a, b) => b.price - a.price)
-    if (sort === 'rating') result.sort((a, b) => b.rating - a.rating)
+    if (minPrice !== '' && minPrice != null) {
+        params.set('minPrice', String(minPrice))
+    }
+    if (maxPrice !== '' && maxPrice != null) {
+        params.set('maxPrice', String(maxPrice))
+    }
+    if (search) params.set('search', search)
+    if (sort && sort !== 'default') params.set('sort', sort)
 
-    const total = result.length
-    const start = (Number(page) - 1) * Number(limit)
+    const safePage = Math.max(1, Number(page) || 1)
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 6))
+
+    params.set('page', String(safePage))
+    params.set('limit', String(safeLimit))
+
+    const data = await apiGet(`/api/products?${params.toString()}`)
 
     return {
-        items: result.slice(start, start + Number(limit)),
-        total,
-        page: Number(page),
-        limit: Number(limit),
-        totalPages: Math.ceil(total / Number(limit)),
+        items: Array.isArray(data.items) ? data.items.map(mapProduct) : [],
+        total: Number(data.total) || 0,
+        page: Number(data.page) || safePage,
+        limit: Number(data.limit) || safeLimit,
+        totalPages: Number(data.totalPages) || 0,
     }
+}
+
+let categoriesPromise = null
+
+export function getCategories() {
+    if (!categoriesPromise) {
+        categoriesPromise = apiGet('/api/categories')
+            .then((data) => (Array.isArray(data) ? data : []))
+            .catch((error) => {
+                categoriesPromise = null
+                throw error
+            })
+    }
+
+    return categoriesPromise
+}
+
+let brandsPromise = null
+
+export function getBrands() {
+    if (!brandsPromise) {
+        brandsPromise = apiGet('/api/brands')
+            .then((data) => (Array.isArray(data) ? data : []))
+            .catch((error) => {
+                brandsPromise = null
+                throw error
+            })
+    }
+
+    return brandsPromise
 }
 
 export async function getProductBySlug(slug) {

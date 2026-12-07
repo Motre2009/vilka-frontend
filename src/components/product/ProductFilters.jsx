@@ -3,7 +3,7 @@ import Button from '../ui/Button'
 import { CheckIcon } from '../ui/Icons'
 
 export default function ProductFilters({
-    brands,
+    brands = [],
     selectedBrands,
     minPrice,
     maxPrice,
@@ -46,17 +46,17 @@ export default function ProductFilters({
                         </p>
                     ) : (
                         brands.map((brand) => {
-                            const checked = selectedBrands.includes(brand)
+                            const checked = selectedBrands.includes(brand.slug)
 
                             return (
                                 <label
-                                    key={brand}
+                                    key={brand.slug}
                                     className="flex cursor-pointer items-center gap-2.5 text-sm text-muted"
                                 >
                                     <input
                                         type="checkbox"
                                         checked={checked}
-                                        onChange={() => onToggleBrand(brand)}
+                                        onChange={() => onToggleBrand(brand.slug)}
                                         className="peer sr-only"
                                     />
                                     <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md border border-line bg-white text-cream motion-safe:transition-colors peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
@@ -64,7 +64,7 @@ export default function ProductFilters({
                                             <CheckIcon className="h-3 w-3" />
                                         )}
                                     </span>
-                                    <span>{brand}</span>
+                                    <span>{brand.name}</span>
                                 </label>
                             )
                         })

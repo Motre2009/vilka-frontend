@@ -9,6 +9,7 @@ import Pagination from '../components/ui/Pagination'
 import { ChevronIcon, CloseIcon, FilterIcon, PlugIcon } from '../components/ui/Icons'
 import ErrorState from '../components/ui/ErrorState'
 import { useCatalog } from '../hooks/useCatalog'
+import { pickRootCategories } from '../utils/categories'
 import { formatPrice } from '../utils/formatPrice'
 
 const SORT_OPTIONS = [
@@ -57,22 +58,46 @@ export default function CatalogPage() {
         page,
     })
 
+    const rootCategories = pickRootCategories(categories)
+
+    useEffect(() => {
+        if (loading || error || totalPages <= 0 || page <= totalPages) return
+
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev)
+
+                if (totalPages <= 1) next.delete('page')
+                else next.set('page', String(totalPages))
+
+                return next
+            },
+            { replace: true },
+        )
+    }, [loading, error, page, totalPages, setSearchParams])
+
     useEffect(() => {
         let active = true
 
-        Promise.all([getBrands(categorySlug), getCategories()])
-            .then(([brandList, categoryList]) => {
+        getCategories()
+            .then((list) => {
                 if (!active) return
-                setBrands(brandList)
-                setCategories(categoryList)
-                const current = categoryList.find((category) => category.slug === categorySlug)
+                setCategories(list)
+                const current = list.find((category) => category.slug === categorySlug)
                 setCategoryName(current ? current.name : '')
             })
             .catch(() => {
                 if (!active) return
-                setBrands([])
                 setCategories([])
                 setCategoryName('')
+            })
+
+        getBrands()
+            .then((list) => {
+                if (active) setBrands(list)
+            })
+            .catch(() => {
+                if (active) setBrands([])
             })
 
         return () => {
@@ -246,7 +271,7 @@ export default function CatalogPage() {
                 >
                     Усі
                 </Link>
-                {categories.map((category) => {
+                {rootCategories.map((category) => {
                     const isActive = categorySlug === category.slug
 
                     return (
@@ -297,18 +322,23 @@ export default function CatalogPage() {
 
             {hasActiveFilters && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                    {selectedBrands.map((brand) => (
-                        <button
-                            key={`brand-${brand}`}
-                            type="button"
-                            onClick={() => removeBrandFilter(brand)}
-                            aria-label={`Прибрати фільтр: Бренд ${brand}`}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pl-3 pr-2 text-sm text-ink motion-safe:transition-colors hover:bg-sand"
-                        >
-                            <span>Бренд: {brand}</span>
-                            <CloseIcon className="h-3.5 w-3.5 text-muted" />
-                        </button>
-                    ))}
+                    {selectedBrands.map((brandSlug) => {
+                        const brand = brands.find((item) => item.slug === brandSlug)
+                        const brandName = brand ? brand.name : brandSlug
+
+                        return (
+                            <button
+                                key={`brand-${brandSlug}`}
+                                type="button"
+                                onClick={() => removeBrandFilter(brandSlug)}
+                                aria-label={`Прибрати фільтр: Бренд ${brandName}`}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pl-3 pr-2 text-sm text-ink motion-safe:transition-colors hover:bg-sand"
+                            >
+                                <span>Бренд: {brandName}</span>
+                                <CloseIcon className="h-3.5 w-3.5 text-muted" />
+                            </button>
+                        )
+                    })}
                     {minPrice && (
                         <button
                             type="button"

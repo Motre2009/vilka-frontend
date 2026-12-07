@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCategories } from '../../api/products'
+import { pickRootCategories } from '../../utils/categories'
 import Logo from '../ui/Logo'
 
 const footerLinkClass =
@@ -14,7 +15,7 @@ export default function Footer() {
 
         getCategories()
             .then((list) => {
-                if (active) setCategories(list)
+                if (active) setCategories(pickRootCategories(list))
             })
             .catch(() => {
                 if (active) setCategories([])

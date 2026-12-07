@@ -7,6 +7,7 @@ import Button from '../components/ui/Button'
 import ProductImage from '../components/ui/ProductImage'
 import Skeleton from '../components/ui/Skeleton'
 import { ArrowRightIcon, RefreshIcon, ShieldIcon, TruckIcon, WalletIcon } from '../components/ui/Icons'
+import { pickRootCategories } from '../utils/categories'
 import { formatPrice } from '../utils/formatPrice'
 
 const ADVANTAGES = [
@@ -79,8 +80,10 @@ export default function HomePage() {
                     getProducts({ sort: 'rating', limit: 4 }),
                 ])
 
+                const rootCategories = pickRootCategories(categoryList)
+
                 const cards = await Promise.all(
-                    categoryList.map((category) =>
+                    rootCategories.map((category) =>
                         getProducts({
                             category: category.slug,
                             limit: 1,
@@ -99,7 +102,7 @@ export default function HomePage() {
                     .sort((a, b) => discountOf(b) - discountOf(a))
                     .slice(0, 4)
 
-                setCategories(categoryList)
+                setCategories(rootCategories)
                 setCategoryCards(cards)
                 setTotalProducts(allData.total)
                 setSaleProducts(discounts)

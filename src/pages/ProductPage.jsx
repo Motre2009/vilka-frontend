@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ProductCard from '../components/product/ProductCard'
+import ProductDescription from '../components/product/ProductDescription'
 import ProductGallery from '../components/product/ProductGallery'
+import ProductSpecs from '../components/product/ProductSpecs'
+import ReviewsSection from '../components/product/ReviewsSection'
 import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
 import {
@@ -14,9 +17,13 @@ import {
     WalletIcon,
 } from '../components/ui/Icons'
 import ErrorState from '../components/ui/ErrorState'
+import Tabs from '../components/ui/Tabs'
 import { useCart } from '../hooks/useCart'
 import { useProductDetails } from '../hooks/useProductDetails'
 import { formatPrice } from '../utils/formatPrice'
+import { formatReviewCount } from '../utils/formatReviewCount'
+
+const TAB_IDS = ['description', 'specs', 'reviews']
 
 const BENEFITS = [
     {
@@ -43,12 +50,48 @@ const BENEFITS = [
 
 export default function ProductPage() {
     const { slug } = useParams()
+    const location = useLocation()
+    const navigate = useNavigate()
     const { product, categories, similar, loading, error, retry } = useProductDetails(slug)
     const { addItem, getQuantity } = useCart()
     const [added, setAdded] = useState(false)
     const timerRef = useRef(null)
+    const reviewTimerRef = useRef(null)
 
-    useEffect(() => () => clearTimeout(timerRef.current), [])
+    useEffect(
+        () => () => {
+            clearTimeout(timerRef.current)
+            clearTimeout(reviewTimerRef.current)
+        },
+        [],
+    )
+
+    useEffect(() => {
+        if (!loading && location.hash === '#reviews') {
+            document.getElementById('reviews')?.scrollIntoView({ block: 'start' })
+        }
+    }, [loading, location.hash])
+
+    const hash = location.hash.slice(1)
+    const activeTab = TAB_IDS.includes(hash) ? hash : 'description'
+
+    function handleTabChange(id) {
+        navigate(
+            { pathname: location.pathname, search: location.search, hash: `#${id}` },
+            { replace: true },
+        )
+    }
+
+    function handleReviewsClick(event) {
+        event.preventDefault()
+        handleTabChange('reviews')
+        document.getElementById('reviews')?.scrollIntoView({ block: 'start' })
+    }
+
+    function handleReviewAdded() {
+        clearTimeout(reviewTimerRef.current)
+        reviewTimerRef.current = setTimeout(() => retry(), 1200)
+    }
 
     if (loading) {
         return (
@@ -80,7 +123,11 @@ export default function ProductPage() {
 
     const category = categories.find((item) => item.id === product.categoryId)
     const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0
-    const specs = Object.entries(product.specs ?? {})
+    const rating = Number.isFinite(Number(product.rating)) ? Number(product.rating) : 0
+    const reviewCount = Number.isFinite(Number(product.reviewCount))
+        ? Math.max(0, Math.trunc(Number(product.reviewCount)))
+        : 0
+    const keySpecs = Object.values(product.specs ?? {}).slice(0, 3).map(String)
     const quantity = getQuantity(product.id)
 
     function handleAdd() {
@@ -141,10 +188,24 @@ export default function ProductPage() {
                         </span>
                         <h1 className="mt-2 text-2xl font-semibold text-ink sm:text-3xl">{product.name}</h1>
 
-                        <div className="mt-3 flex items-center gap-2 text-sm text-muted">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
                             <StarIcon className="h-4 w-4 text-accent" />
-                            <span>{product.rating}</span>
+                            <span>{rating}</span>
+                            <span aria-hidden="true">·</span>
+                            <a
+                                href="#reviews"
+                                onClick={handleReviewsClick}
+                                className="underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:decoration-2"
+                            >
+                                {formatReviewCount(reviewCount)}
+                            </a>
                         </div>
+
+                        {keySpecs.length > 0 && (
+                            <p className="mt-3 line-clamp-1 text-xs text-muted">
+                                {keySpecs.join(' · ')}
+                            </p>
+                        )}
 
                         <div className="mt-5 flex flex-wrap items-baseline gap-3">
                             <span className="font-display text-3xl font-semibold text-ink">
@@ -214,25 +275,23 @@ export default function ProductPage() {
                 </div>
             </div>
 
-            {specs.length > 0 && (
-                <section className="mt-12">
-                    <h2 className="text-xl font-semibold text-ink sm:text-2xl">Характеристики</h2>
-                    <div className="mt-4 overflow-hidden rounded-2xl border border-line">
-                        <table className="w-full text-sm">
-                            <tbody>
-                                {specs.map(([key, value], index) => (
-                                    <tr key={key} className={index % 2 === 1 ? 'bg-cream' : 'bg-white'}>
-                                        <th scope="row" className="w-1/2 px-4 py-3 text-left font-medium text-muted">
-                                            {key}
-                                        </th>
-                                        <td className="px-4 py-3 text-ink">{value}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            )}
+            <section id="reviews" className="mt-12 scroll-mt-28">
+                <h2 className="sr-only">Детальна інформація про товар</h2>
+                <Tabs
+                    tabs={[
+                        { id: 'description', label: 'Опис' },
+                        { id: 'specs', label: 'Характеристики' },
+                        { id: 'reviews', label: 'Відгуки', count: reviewCount },
+                    ]}
+                    activeId={activeTab}
+                    onChange={handleTabChange}
+                    panels={{
+                        description: <ProductDescription product={product} />,
+                        specs: <ProductSpecs specs={product.specs} />,
+                        reviews: <ReviewsSection product={product} onReviewAdded={handleReviewAdded} />,
+                    }}
+                />
+            </section>
 
             {similar.length > 0 && (
                 <section className="mt-12">

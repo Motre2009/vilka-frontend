@@ -10,6 +10,9 @@ const FEATURES = [
 
 const TECH = ['React', 'Vite', 'React Router', 'Tailwind CSS']
 
+const teamLinkClass =
+    'text-ink underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:text-accent-dark'
+
 export default function AboutPage() {
     return (
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -57,8 +60,30 @@ export default function AboutPage() {
 
                 <section className="rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8 lg:col-span-2">
                     <h2 className="text-2xl font-semibold text-ink sm:text-3xl">Команда</h2>
-                    <p className="mt-3 text-sm text-muted sm:text-base">Фронтенд: Motre</p>
-                    <p className="mt-1 text-sm text-muted sm:text-base">Бекенд: UTUMBIR</p>
+                    <p className="mt-3 text-sm text-muted sm:text-base">
+                        Фронтенд: Motre{' · '}
+                        <a
+                            href="https://github.com/Motre2009/vilka-frontend"
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="GitHub фронтенду"
+                            className={teamLinkClass}
+                        >
+                            GitHub
+                        </a>
+                    </p>
+                    <p className="mt-1 text-sm text-muted sm:text-base">
+                        Бекенд: UTUBMIR{' · '}
+                        <a
+                            href="https://github.com/UTUBMIR/vilka-backend"
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="GitHub бекенду"
+                            className={teamLinkClass}
+                        >
+                            GitHub
+                        </a>
+                    </p>
                 </section>
             </div>
 

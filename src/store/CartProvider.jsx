@@ -119,6 +119,7 @@ export default function CartProvider({ children }) {
     const [items, setItems] = useState(loadCart)
     const [status, setStatus] = useState('idle')
     const [error, setError] = useState('')
+    const [ready, setReady] = useState(false)
     const itemsRef = useRef(items)
     const syncingRef = useRef(false)
     const authStatusRef = useRef(authStatus)
@@ -167,6 +168,15 @@ export default function CartProvider({ children }) {
         },
         [replaceFromServer],
     )
+
+    const refreshCart = useCallback(async () => {
+        if (authStatusRef.current === 'authenticated') {
+            return runServerAction(() => fetchCart())
+        }
+
+        commitItems(loadCart())
+        return true
+    }, [commitItems, runServerAction])
 
     const addItem = useCallback(
         async (product, quantity = MIN_QUANTITY) => {
@@ -267,6 +277,7 @@ export default function CartProvider({ children }) {
             let active = true
 
             async function syncAuthenticatedCart() {
+                setReady(false)
                 syncingRef.current = true
                 setStatus('syncing')
                 setError('')
@@ -293,6 +304,7 @@ export default function CartProvider({ children }) {
                     if (active) {
                         syncingRef.current = false
                         setStatus('idle')
+                        setReady(true)
                     }
                 }
             }
@@ -304,12 +316,19 @@ export default function CartProvider({ children }) {
             }
         }
 
-        if (authStatus === 'guest' && previousStatus === 'authenticated') {
-            clearSavedCart()
-            commitItems([])
-            setError('')
-            syncingRef.current = false
-            setStatus('idle')
+        if (authStatus === 'guest') {
+            function applyGuestCart() {
+                if (previousStatus === 'authenticated') {
+                    clearSavedCart()
+                    commitItems([])
+                    setError('')
+                    syncingRef.current = false
+                }
+                setStatus('idle')
+                setReady(true)
+            }
+
+            applyGuestCart()
         }
 
         return undefined
@@ -325,10 +344,12 @@ export default function CartProvider({ children }) {
             totalPrice,
             status,
             error,
+            ready,
             addItem,
             setQuantity,
             removeItem,
             clearCart,
+            refreshCart,
             clearError,
             getQuantity: (id) => items.find((item) => item.id === Number(id))?.quantity ?? 0,
         }),
@@ -338,10 +359,12 @@ export default function CartProvider({ children }) {
             totalPrice,
             status,
             error,
+            ready,
             addItem,
             setQuantity,
             removeItem,
             clearCart,
+            refreshCart,
             clearError,
         ],
     )

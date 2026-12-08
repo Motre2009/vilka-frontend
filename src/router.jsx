@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
+import RequireAuth from './components/auth/RequireAuth'
 import Layout from './components/layout/Layout'
 import HomePage from './pages/HomePage'
 import CatalogPage from './pages/CatalogPage'
@@ -11,6 +12,10 @@ import ResetPasswordPage from './pages/ResetPasswordPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AboutPage from './pages/AboutPage'
 import CartPage from './pages/CartPage'
+import CheckoutPage from './pages/CheckoutPage'
+import PaymentPage from './pages/PaymentPage'
+import OrderSuccessPage from './pages/OrderSuccessPage'
+import OrdersPage from './pages/OrdersPage'
 
 export const router = createBrowserRouter([
     {
@@ -22,6 +27,38 @@ export const router = createBrowserRouter([
             { path: 'catalog/:categorySlug', element: <CatalogPage /> },
             { path: 'product/:slug', element: <ProductPage /> },
             { path: 'cart', element: <CartPage /> },
+            {
+                path: 'checkout',
+                element: (
+                    <RequireAuth>
+                        <CheckoutPage />
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: 'order/success/:id',
+                element: (
+                    <RequireAuth>
+                        <OrderSuccessPage />
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: 'order/:id/pay',
+                element: (
+                    <RequireAuth>
+                        <PaymentPage />
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: 'orders',
+                element: (
+                    <RequireAuth>
+                        <OrdersPage />
+                    </RequireAuth>
+                ),
+            },
             { path: 'login', element: <LoginPage /> },
             { path: 'register', element: <RegisterPage /> },
             { path: 'confirm-email', element: <ConfirmEmailPage /> },

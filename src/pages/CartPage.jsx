@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import ProductImage from '../components/ui/ProductImage'
@@ -29,7 +28,6 @@ export default function CartPage() {
         error,
         clearError,
     } = useCart()
-    const [message, setMessage] = useState('')
     const isSyncing = status === 'syncing'
 
     if (items.length === 0) {
@@ -157,18 +155,9 @@ export default function CartPage() {
                         <span className="text-sm font-medium text-ink">До сплати</span>
                         <span className="font-display text-2xl font-semibold text-ink">{formatPrice(totalPrice)}</span>
                     </div>
-                    <Button
-                        size="lg"
-                        className="mt-5 w-full"
-                        onClick={() => setMessage("Оформлення замовлення з'явиться після підключення бекенду")}
-                    >
+                    <Button to="/checkout" size="lg" className="mt-5 w-full">
                         Оформити замовлення
                     </Button>
-                    {message && (
-                        <p role="status" className="mt-3 text-sm text-muted">
-                            {message}
-                        </p>
-                    )}
                     <Button
                         variant="ghost"
                         size="sm"

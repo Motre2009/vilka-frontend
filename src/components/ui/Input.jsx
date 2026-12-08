@@ -6,6 +6,7 @@ export default function Input({
     id,
     type = 'text',
     className = '',
+    showPasswordToggle = true,
     ...props
 }) {
     const autoId = useId()
@@ -41,7 +42,7 @@ export default function Input({
                     {...props}
                 />
 
-                {isPassword && (
+                {isPassword && showPasswordToggle && (
                     <button
                         type="button"
                         onClick={() => setIsPasswordVisible((value) => !value)}

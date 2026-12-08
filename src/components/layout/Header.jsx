@@ -118,6 +118,13 @@ export default function Header() {
                                     {shortName}
                                 </span>
                                 <Button
+                                    to="/orders"
+                                    variant="ghost"
+                                    size="sm"
+                                >
+                                    Мої замовлення
+                                </Button>
+                                <Button
                                     variant="ghost"
                                     size="sm"
                                     onClick={handleLogout}
@@ -204,6 +211,15 @@ export default function Header() {
                                     >
                                         {shortName}
                                     </span>
+                                    <Button
+                                        to="/orders"
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full"
+                                        onClick={closeMenu}
+                                    >
+                                        Мої замовлення
+                                    </Button>
                                     <Button
                                         variant="ghost"
                                         size="sm"

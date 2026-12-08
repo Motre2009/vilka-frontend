@@ -7,6 +7,9 @@ import Logo from '../ui/Logo'
 const footerLinkClass =
     'text-cream/70 motion-safe:transition-colors hover:text-cream'
 
+const githubLinkClass =
+    'text-cream/70 underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:text-cream'
+
 export default function Footer() {
     const [categories, setCategories] = useState([])
 
@@ -89,7 +92,19 @@ export default function Footer() {
                         href="https://github.com/Motre2009/vilka-frontend"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-cream/70 underline decoration-accent underline-offset-4 motion-safe:transition-colors hover:text-cream"
+                        aria-label="GitHub фронтенду"
+                        className={githubLinkClass}
+                    >
+                        GitHub
+                    </a>
+                    {' · '}
+                    Бекенд: UTUBMIR{' · '}
+                    <a
+                        href="https://github.com/UTUBMIR/vilka-backend"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="GitHub бекенду"
+                        className={githubLinkClass}
                     >
                         GitHub
                     </a>

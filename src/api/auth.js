@@ -4,6 +4,13 @@ export async function getCurrentUser() {
     try {
         return await apiGet('/api/auth/me')
     } catch (error) {
+        if (error?.kind !== 'unauthorized') throw error
+    }
+
+    try {
+        await apiSend('POST', '/api/auth/refresh')
+        return await apiGet('/api/auth/me')
+    } catch (error) {
         if (error?.kind === 'unauthorized') return null
         throw error
     }

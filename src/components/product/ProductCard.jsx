@@ -9,12 +9,29 @@ export default function ProductCard({ product }) {
     const { slug, name, brand, price, oldPrice, rating, images, inStock, specs } = product
     const { addItem } = useCart()
     const [added, setAdded] = useState(false)
+    const [error, setError] = useState('')
     const timerRef = useRef(null)
+    const errorTimerRef = useRef(null)
 
-    useEffect(() => () => clearTimeout(timerRef.current), [])
+    useEffect(
+        () => () => {
+            clearTimeout(timerRef.current)
+            clearTimeout(errorTimerRef.current)
+        },
+        [],
+    )
 
-    function handleAdd() {
-        addItem(product)
+    async function handleAdd() {
+        setError('')
+        const ok = await addItem(product)
+
+        if (!ok) {
+            setError('Не вдалося додати товар у кошик. Спробуйте ще раз.')
+            clearTimeout(errorTimerRef.current)
+            errorTimerRef.current = setTimeout(() => setError(''), 4000)
+            return
+        }
+
         setAdded(true)
         clearTimeout(timerRef.current)
         timerRef.current = setTimeout(() => setAdded(false), 1500)
@@ -69,6 +86,11 @@ export default function ProductCard({ product }) {
                     <span className="font-display text-lg font-semibold text-ink">{formatPrice(price)}</span>
                     {oldPrice && <span className="text-sm text-muted line-through">{formatPrice(oldPrice)}</span>}
                 </div>
+                {error && (
+                    <p role="alert" className="text-xs font-medium text-danger">
+                        {error}
+                    </p>
+                )}
                 <p className="flex items-center gap-1.5 text-xs text-muted">
                     <span
                         aria-hidden="true"

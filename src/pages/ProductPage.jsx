@@ -55,6 +55,7 @@ export default function ProductPage() {
     const { product, categories, similar, loading, error, retry } = useProductDetails(slug)
     const { addItem, getQuantity } = useCart()
     const [added, setAdded] = useState(false)
+    const [addError, setAddError] = useState('')
     const timerRef = useRef(null)
     const reviewTimerRef = useRef(null)
 
@@ -130,8 +131,15 @@ export default function ProductPage() {
     const keySpecs = Object.values(product.specs ?? {}).slice(0, 3).map(String)
     const quantity = getQuantity(product.id)
 
-    function handleAdd() {
-        addItem(product)
+    async function handleAdd() {
+        setAddError('')
+        const ok = await addItem(product)
+
+        if (!ok) {
+            setAddError('Не вдалося додати товар у кошик. Спробуйте ще раз.')
+            return
+        }
+
         setAdded(true)
         clearTimeout(timerRef.current)
         timerRef.current = setTimeout(() => setAdded(false), 1500)
@@ -245,6 +253,12 @@ export default function ProductPage() {
                                 'Додати в кошик'
                             )}
                         </Button>
+
+                        {addError && (
+                            <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                                {addError}
+                            </p>
+                        )}
 
                         {quantity > 0 && (
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">

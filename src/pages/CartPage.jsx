@@ -18,8 +18,19 @@ function pluralizeCount(count) {
 }
 
 export default function CartPage() {
-    const { items, totalCount, totalPrice, setQuantity, removeItem, clearCart } = useCart()
+    const {
+        items,
+        totalCount,
+        totalPrice,
+        setQuantity,
+        removeItem,
+        clearCart,
+        status,
+        error,
+        clearError,
+    } = useCart()
     const [message, setMessage] = useState('')
+    const isSyncing = status === 'syncing'
 
     if (items.length === 0) {
         return (
@@ -40,6 +51,23 @@ export default function CartPage() {
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
             <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">Кошик</h1>
             <p className="mt-1 text-sm text-muted">{pluralizeCount(totalCount)}</p>
+
+            {error && (
+                <div
+                    role="alert"
+                    className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
+                >
+                    <p>{error}</p>
+                    <button
+                        type="button"
+                        onClick={clearError}
+                        aria-label="Закрити повідомлення про помилку"
+                        className="rounded-lg p-1 text-danger motion-safe:transition-colors hover:bg-danger/20"
+                    >
+                        <CloseIcon className="h-4 w-4" />
+                    </button>
+                </div>
+            )}
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
                 <ul className="space-y-4">
@@ -74,8 +102,9 @@ export default function CartPage() {
                                     <button
                                         type="button"
                                         onClick={() => removeItem(item.id)}
+                                        disabled={isSyncing}
                                         aria-label={`Видалити ${item.name} з кошика`}
-                                        className="rounded-lg p-1.5 text-muted motion-safe:transition-colors hover:bg-sand hover:text-ink"
+                                        className="rounded-lg p-1.5 text-muted motion-safe:transition-colors hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         <CloseIcon className="h-4 w-4" />
                                     </button>
@@ -86,7 +115,7 @@ export default function CartPage() {
                                         <button
                                             type="button"
                                             onClick={() => setQuantity(item.id, item.quantity - 1)}
-                                            disabled={item.quantity <= 1}
+                                            disabled={isSyncing || item.quantity <= 1}
                                             aria-label={`Зменшити кількість ${item.name}`}
                                             className="rounded-l-xl px-3 py-1.5 text-lg leading-none text-ink motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
                                         >
@@ -98,7 +127,7 @@ export default function CartPage() {
                                         <button
                                             type="button"
                                             onClick={() => setQuantity(item.id, item.quantity + 1)}
-                                            disabled={item.quantity >= 10}
+                                            disabled={isSyncing || item.quantity >= (item.maxQuantity ?? 10)}
                                             aria-label={`Збільшити кількість ${item.name}`}
                                             className="rounded-r-xl px-3 py-1.5 text-lg leading-none text-ink motion-safe:transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-40"
                                         >
@@ -140,7 +169,13 @@ export default function CartPage() {
                             {message}
                         </p>
                     )}
-                    <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={clearCart}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-2 w-full"
+                        onClick={clearCart}
+                        disabled={isSyncing}
+                    >
                         Очистити кошик
                     </Button>
                 </aside>
